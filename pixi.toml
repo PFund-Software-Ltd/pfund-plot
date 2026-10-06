@@ -2,12 +2,21 @@
 authors = ["softwareentrepreneer <softwareentrepreneer+pfund-plot@gmail.com>"]
 channels = ["conda-forge"]
 name = "pfund-plot"
-platforms = ["osx-arm64", "linux-64"]
-# NOTE: this depends on the lock version used in setup-pixi in ci.yml
-# currently the max lock-version supported is 6
-requires-pixi = "<=0.67.2"  # command: pixi workspace requires-pixi set "<=0.67.2"
+platforms = ["osx-arm64", "linux-aarch64", "linux-64", "win-64"]
+# NOTE: should match with setup-pixi in ci.yml
+requires-pixi = ">=0.81.0,<0.82.0"
+# FIXME: set it back to "14 days" when the package is stable
+exclude-newer = "0d"
+
+[pypi-exclude-newer]
+afterpython = "0d"
+pfund = "0d"
+pfeed = "0d"
+pfund-kit = "0d"
 
 [tasks]
+upgrade = "pixi upgrade --exclude python --exclude nodejs --exclude pnpm"
+upgrade-all = "pcu --upgrade --all --exclude nodejs --exclude pnpm"
 # Rebuild the component bundles on every save (development: unminified +
 # sourcemap). Components are auto-discovered from src/components/*/index.ts.
 # Combined with ANYWIDGET_HMR=1 in the notebook, anywidget watches the built
@@ -23,9 +32,10 @@ js-package = { cmd = "node js-tap/scripts/copy-components.js", depends-on = ["js
 
 [tasks.test-all]
 depends-on = [
-  { task = "test", environment = "py311" },
   { task = "test", environment = "py312" },
   { task = "test", environment = "py313" },
+  { task = "test", environment = "py314" },
+  # { task = "test", environment = "py315" },
 ]
 
 [dependencies]
@@ -33,24 +43,25 @@ pnpm = ">=10.33.2,<11"
 nodejs = ">=24.16.0,<25"
 
 [pypi-dependencies]
-pfund-kit = ">=0.1.11"
-panel = ">=1.9.3"
+pfund-kit = ">=0.1.20"
+panel = ">=1.9.4"
 hvplot = ">=0.12.2"
 dayplot = ">=0.6.0"
 anywidget = ">=0.11.0"
-ipywidgets-bokeh = ">=1.7.0"  # must be included for pn.extension('ipywidgets')
+ipywidgets-bokeh = ">=1.8.0"  # must be included for pn.extension('ipywidgets')
 pywebview = ">=6.2.1"
 datashader = ">=0.19.1"
 
 [environments]
-default = ["py311", "dev", "optional"]
-py311 = ["py311", "test", "optional"]
+default = ["py312", "dev", "test", "optional"]
 py312 = ["py312", "test", "optional"]
 py313 = ["py313", "test", "optional"]
+py314 = ["py314", "test", "optional"]
+# py315 = ["py315", "test", "optional"]
 
 [feature.optional.pypi-dependencies]
-marimo = { version = ">=0.23.13", extras = ["recommended", "lsp"] }
-plotly = ">=6.8.0"
+marimo = { version = ">=0.25.1", extras = ["recommended", "lsp"] }
+plotly = ">=7.1.0"
 # matplotlib = ">=3.11.0"
 # altair
 # altair = ">=6.2.2"
@@ -72,11 +83,8 @@ ANYWIDGET_HMR="1"
 
 [feature.dev.pypi-dependencies]
 pfund-plot = { path = ".", editable = true }
-pfeed = ">=0.0.16"  # used for streaming only
-afterpython = ">=0.3.16"
-basedpyright = ">=1.39.9"
-jupytext = ">=1.19.3"
-jupyterlab = ">=4.5.7"
+pfeed = ">=0.0.20"  # used for streaming only
+afterpython = ">=0.4.0"
 watchfiles = ">=1.2.0"  # "panel serve myfile.py --dev" requires watchfiles installed to autoreload
 selenium = ">=4.39.0"  # saving bokeh images requires selenium
 bokeh-sampledata = ">=2025.0"
@@ -87,16 +95,20 @@ vega-datasets = ">=0.9.0"
 pfund-plot = { path = ".", editable = true }
 pytest = ">=9.1.1"
 pytest-cov = ">=7.1.0"
-pytest-mock = ">=3.15.1"
+pytest-mock = ">=3.16.0"
 pytest-xdist = ">=3.8.0"
+pytest-markdown-docs = ">=0.9.2"
 [feature.test.tasks]
 test = "pytest -v -n auto"
-
-[feature.py311.dependencies]
-python = "3.11.*"
 
 [feature.py312.dependencies]
 python = "3.12.*"
 
 [feature.py313.dependencies]
 python = "3.13.*"
+
+[feature.py314.dependencies]
+python = "3.14.*"
+
+# [feature.py315.dependencies]
+# python = "3.15.*"
