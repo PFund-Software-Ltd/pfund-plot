@@ -205,3 +205,6 @@ src/pfund_plot/js_tap/
 **/_build/
 !afterpython/_website/src/lib/
 afterpython/_website.backup/
+
+# zed settings
+**/.zed/
