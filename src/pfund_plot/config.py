@@ -44,7 +44,6 @@ def configure(
     """
     config = get_config()
     config_dict = config.to_dict()
-    config_dict.pop("__version__")
 
     # Apply updates for non-None values
     for k in config_dict:
@@ -72,7 +71,7 @@ class PFundPlotConfig(Configuration):
     def __init__(self):
         from pfund_kit.utils import load_env_file
 
-        _ = load_env_file(verbose=False)
+        _ = load_env_file(verbose=False, override=False)
         super().__init__(project_name=project_name, source_file=__file__)
 
     def _initialize_from_data(self):
