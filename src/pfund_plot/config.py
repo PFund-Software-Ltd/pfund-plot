@@ -92,5 +92,5 @@ class PFundPlotConfig(Configuration):
         }
 
     def prepare_docker_context(self):
-        """Prepare docker context (e.g. env variables) before running compose.yml"""
+        """Prepare docker context (e.g. env variables) before running compose.yaml"""
         pass
