@@ -13,7 +13,8 @@ if TYPE_CHECKING:
     from pfeed.feeds.market_feed import MarketFeed
     from pfeed.requests.market_feed_stream_request import MarketFeedStreamRequest
     from pfeed.streaming.streaming_message import StreamingMessage
-    from pfund.typing import ProductName, ResolutionRepr
+    from pfund_blocks.typing import ProductName
+    from pfund.typing import ResolutionRepr
 
     from pfund_plot.plots.lazy import LazyPlot
     from pfund_plot.renderers.base import BaseRenderer

@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from pfeed.requests.market_feed_stream_request import MarketFeedStreamRequest
     from pfeed.streaming import BarMessage, TickMessage
     from pfeed.streaming.market_data_message import MarketDataMessage
-    from pfund.datas.resolution import Resolution
+    from pfund_blocks.resolution import Resolution
 
     from pfund_plot.plots.plot import MessageKey
 
@@ -93,7 +93,7 @@ class StreamingMarketFeedMixin:
         if msg_key not in self._streaming_dfs:
             import datetime
 
-            from pfund.datas.resolution import Resolution
+            from pfund_blocks.resolution import Resolution
 
             # prepend a dummy row so df starts with 2 rows,
             # needed for DatetimeRangeWidget to derive slider step from date_col[1] - date_col[0]

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, cast
 
 if TYPE_CHECKING:
     from pfeed.requests.market_feed_stream_request import MarketFeedStreamRequest
-    from pfund.datas.resolution import Resolution
+    from pfund_blocks.resolution import Resolution
 
     from pfund_plot.widgets.base import BaseStreamingWidget, BaseWidget
 
