@@ -47,7 +47,7 @@ pip install pfund-plot
 
 ## Quickstart
 ### 1. Plotting in a Jupyter or Marimo Notebook
-> To use data sources other than Bybit, please go to [pfeed](https://github.com/PFund-Software-Ltd/pfeed) and install the corresponding extras. For example: `pip install "pfeed[data_source1, data_source2]"`
+> Each data source is an extra of [pfeed](https://github.com/PFund-Software-Ltd/pfeed), the examples below use Bybit: `pip install "pfeed[bybit]"`. For multiple data sources: `pip install "pfeed[data_source1, data_source2]"`
 ```python
 import pfeed as pe
 import pfund_plot as plt

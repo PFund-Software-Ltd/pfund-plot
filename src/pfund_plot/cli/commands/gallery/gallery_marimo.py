@@ -2,7 +2,7 @@
 
 import marimo
 
-__generated_with = "0.23.9"
+__generated_with = "0.26.1"
 app = marimo.App(width="columns")
 
 with app.setup(hide_code=True):
@@ -13,12 +13,17 @@ with app.setup(hide_code=True):
     import marimo as mo
     import matplotlib.pyplot as mpl
     import numpy as np
+    import panel as pn
     import pfeed as pe
     import plotly.graph_objects as go
     import polars as pl
     from bokeh.plotting import figure
 
     import pfund_plot as plt
+
+    # NOTE: marimo loads BokehJS again for every plot, plots that are drawn while it is being fetched from the CDN
+    # randomly end up blank, so inline it instead
+    pn.extension(inline=True)
 
     def stop_later(thread, delay):
         import time
@@ -42,7 +47,7 @@ with app.setup(hide_code=True):
     products = ["ETH_USDT_PERP", "BTC_USDT_PERP"]
     date = "2026-03-01"
     resolution = "1h"
-    storage = "local"
+    io = pe.ParquetIO()
 
     # FIXME: use pfund-sampledata when its ready
     for product in products:
@@ -52,9 +57,7 @@ with app.setup(hide_code=True):
                 resolution=resolution,
                 start_date=date,
                 end_date=date,
-                storage_config=pe.StorageConfig(
-                    storage=storage,
-                ),
+                io=io,
             ).run()
             df = result.data
             if df is not None:
@@ -358,9 +361,7 @@ def _():
             resolution=resolution,
             start_date=date,
             end_date=date,
-            storage_config=pe.StorageConfig(
-                storage=storage,
-            ),
+            io=io,
         ).run()
         return result.data
 

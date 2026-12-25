@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
     from narwhals.typing import IntoFrame
-    from pfeed.feeds.market_feed import MarketFeed
+    from pfeed.market.feed import MarketFeed
 
     from pfund_plot.widgets.base import BaseStreamingWidget, BaseWidget
 

@@ -10,11 +10,10 @@ if TYPE_CHECKING:
     from narwhals.typing import IntoFrame
     from panel.pane import Pane
     from panel.widgets import Widget as PanelWidget
-    from pfeed.feeds.market_feed import MarketFeed
-    from pfeed.requests.market_feed_stream_request import MarketFeedStreamRequest
-    from pfeed.streaming.streaming_message import StreamingMessage
-    from pfund_blocks.typing import ProductName
-    from pfund.typing import ResolutionRepr
+    from pfeed.market.feed import MarketFeed
+    from pfund_blocks.datas.bar_data import Bar
+    from pfund_blocks.datas.tick_data import Tick
+    from pfund_blocks.typing import Message, ProductName, ResolutionRepr
 
     from pfund_plot.plots.lazy import LazyPlot
     from pfund_plot.renderers.base import BaseRenderer
@@ -84,13 +83,13 @@ class BasePlot:
         if not cls.SUPPORT_STREAMING:
             return cls
         try:
-            from pfeed.feeds.base_feed import BaseFeed
+            from pfeed.base.feed import BaseFeed
         except ImportError:
             # pfeed is optional (streaming only); without it data can't be a feed
             return cls
 
         if isinstance(data, BaseFeed):
-            from pfeed.feeds.market_feed import MarketFeed
+            from pfeed.market.feed import MarketFeed
 
             if isinstance(data, MarketFeed):
                 from pfund_plot.mixins.streaming_market_feed_mixin import (
@@ -116,7 +115,32 @@ class BasePlot:
         memo[id(self)] = new
         for k, v in self.__dict__.items():
             setattr(new, k, deepcopy(v, memo))
+        if self._feed is not None and new._feed is not None:
+            self._restore_copied_feed(new._feed, self._feed, memo)
         return new
+
+    @staticmethod
+    def _restore_copied_feed(
+        copied_feed: MarketFeed, original_feed: MarketFeed, memo: dict
+    ) -> None:
+        """Restore what is lost or still shared after deepcopying a pfeed's streaming feed, so that the copy streams on its own."""
+        from copy import deepcopy
+
+        for (request, dataflows), original_dataflows in zip(
+            copied_feed._dataflows.items(),
+            original_feed._dataflows.values(),
+            strict=True,
+        ):
+            for dataflow, original_dataflow in zip(
+                dataflows, original_dataflows, strict=True
+            ):
+                # pfeed drops the faucet when copying a streaming dataflow, see DataFlow.__getstate__()
+                dataflow._faucet = deepcopy(original_dataflow._faucet, memo)
+                # deepcopy doesn't copy functions, so the resampler in their closures is still the original's,
+                # sharing it counts the volume twice when both feeds are streaming
+                dataflow._default_transformations = (
+                    copied_feed._get_default_transformations(request)
+                )
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -165,7 +189,7 @@ class BasePlot:
         from pfund_kit.utils import get_notebook_type
 
         try:
-            from pfeed.feeds.base_feed import BaseFeed
+            from pfeed.base.feed import BaseFeed
 
             is_feed = isinstance(data, BaseFeed)
         except ImportError:
@@ -178,7 +202,7 @@ class BasePlot:
             self._feed: MarketFeed | None = None
         else:
             self._df: nw.DataFrame[Any] | None = None
-            self._feed: MarketFeed | None = data
+            self._feed: MarketFeed | None = cast("MarketFeed", data)
         self.name: str = name or self._class_name
         self._reactive_params: dict[str, Any] = reactive_params
         self._reactive_callback: Callable[..., Any] | None = callback
@@ -716,9 +740,9 @@ class BasePlot:
             assert self.SUPPORT_STREAMING, (
                 f"{self._class_name} does not support streaming"
             )
-            from pfeed.feeds.streaming_feed_mixin import StreamingFeedMixin
+            from pfeed.streaming.mixin import StreamingMixin
 
-            if not isinstance(self._feed, StreamingFeedMixin):
+            if not isinstance(self._feed, StreamingMixin):
                 raise ValueError(
                     "feed must be a pfeed's Feed object that supports streaming"
                 )
@@ -762,17 +786,17 @@ class BasePlot:
         )
         self._renderer.add_periodic_callback(periodic_callback)
 
-    def _on_streaming_callback(self, msg: StreamingMessage) -> StreamingMessage:
+    def _on_streaming_callback(self, msg: Message) -> Message:
         raise NotImplementedError(f"{self._class_name} does not support streaming")
 
     def _is_streaming_ready(self) -> bool:
         return bool(self._streaming_dfs)
 
-    def _create_streaming_row(self, msg: StreamingMessage) -> nw.DataFrame[Any]:
+    def _create_streaming_row(self, data_point: Bar | Tick) -> nw.DataFrame[Any]:
         raise NotImplementedError(f"{self._class_name} does not support streaming")
 
     def _create_streaming_df(
-        self, msg_key: MessageKey, msg: StreamingMessage
+        self, msg_key: MessageKey, data_point: Bar | Tick
     ) -> nw.DataFrame[Any]:
         raise NotImplementedError(f"{self._class_name} does not support streaming")
 
@@ -788,16 +812,14 @@ class BasePlot:
             return
 
         assert self._feed is not None, "feed is not set"
-        requests = cast("list[MarketFeedStreamRequest]", self._feed._requests)
-        assert all(request.is_streaming() for request in requests), (
-            "Not all requests in the streaming feed are for streaming"
+        assert self._feed.is_streaming(), (
+            "No streaming request in the feed, call feed.stream() or feed.replay() first"
         )
 
         self._add_periodic_callback(self._refresh_streaming_ui)
 
-        for dataflows in self._feed._dataflows.values():
-            for dataflow in dataflows:
-                dataflow.add_default_transformations([self._on_streaming_callback])
+        for dataflow in self._feed.dataflows:
+            dataflow.add_user_transformations([self._on_streaming_callback])
 
         if not self._feed.is_running():
             if not self.is_in_notebook_mode():

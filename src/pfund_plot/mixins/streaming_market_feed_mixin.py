@@ -4,10 +4,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
-    from pfeed.requests.market_feed_stream_request import MarketFeedStreamRequest
-    from pfeed.streaming import BarMessage, TickMessage
-    from pfeed.streaming.market_data_message import MarketDataMessage
-    from pfund_blocks.resolution import Resolution
+    from pfeed.market.requests import MarketFeedStreamRequest
+    from pfund_blocks.datas.bar_data import Bar
+    from pfund_blocks.datas.tick_data import Tick
+    from pfund_blocks.typing import Message
 
     from pfund_plot.plots.plot import MessageKey
 
@@ -30,7 +30,7 @@ class StreamingMarketFeedMixin:
 
         requests = cast("list[MarketFeedStreamRequest]", self._feed._requests)
         for request in requests:
-            resolution = cast("Resolution", request.target_resolution)
+            resolution = request.target_resolution
             if resolution.is_bar():
                 if self._y is not None:
                     assert self._y in ["open", "high", "low", "close", "volume"], (
@@ -46,62 +46,60 @@ class StreamingMarketFeedMixin:
 
         super()._start_streaming()
 
-    def _create_streaming_row(self, msg: MarketDataMessage) -> nw.DataFrame[Any]:
+    def _create_streaming_row(self, data_point: Bar | Tick) -> nw.DataFrame[Any]:
         import polars as pl
+        from pfund_blocks.datas.bar_data import Bar
+        from pfund_blocks.datas.tick_data import Tick
 
-        if msg.is_tick():
-            tick_msg = cast("TickMessage", msg)
+        if isinstance(data_point, Tick):
             return nw.from_native(
                 pl.DataFrame(
                     {
-                        # msg.ts is int64 ns since epoch; from_epoch yields a tz-naive
+                        # ts is int64 ns since epoch; from_epoch yields a tz-naive
                         # (already UTC) datetime[ns], preserving nanosecond precision
-                        "date": pl.from_epoch(pl.Series([tick_msg.ts]), time_unit="ns"),
-                        "price": [tick_msg.price],
-                        # volume can be None (e.g. yahoo finance); pin dtype so a leading
-                        # None row doesn't become a Null column and break later concats
-                        "volume": pl.Series([tick_msg.volume], dtype=pl.Float64),
+                        "date": pl.from_epoch(
+                            pl.Series([data_point.ts]), time_unit="ns"
+                        ),
+                        "price": [data_point.price],
+                        "volume": [data_point.volume],
                     }
                 )
             )
-        elif msg.is_bar():
-            bar_msg = cast("BarMessage", msg)
+        elif isinstance(data_point, Bar):
             return nw.from_native(
                 pl.DataFrame(
                     {
-                        # bar_msg.start_ts is int64 ns since epoch (start of bar);
+                        # start_ts is int64 ns since epoch (start of bar);
                         # from_epoch yields a tz-naive (already UTC) datetime[ns]
                         "date": pl.from_epoch(
-                            pl.Series([bar_msg.start_ts]), time_unit="ns"
+                            pl.Series([data_point.start_ts]), time_unit="ns"
                         ),
-                        "open": [bar_msg.open],
-                        "high": [bar_msg.high],
-                        "low": [bar_msg.low],
-                        "close": [bar_msg.close],
-                        "volume": [bar_msg.volume],
+                        "open": [data_point.open],
+                        "high": [data_point.high],
+                        "low": [data_point.low],
+                        "close": [data_point.close],
+                        "volume": [data_point.volume],
                     }
                 )
             )
         else:
-            raise ValueError(f"Unsupported streaming message type: {type(msg)}")
+            raise ValueError(f"Unsupported streaming data type: {type(data_point)}")
 
     def _create_streaming_df(
-        self, msg_key: MessageKey, msg: MarketDataMessage
+        self, msg_key: MessageKey, data_point: Bar | Tick
     ) -> nw.DataFrame[Any]:
-        new_row = self._create_streaming_row(msg)
+        from pfund_blocks.datas.bar_data import Bar
+
+        is_bar = isinstance(data_point, Bar)
+        new_row = self._create_streaming_row(data_point)
 
         if msg_key not in self._streaming_dfs:
             import datetime
 
-            from pfund_blocks.resolution import Resolution
-
             # prepend a dummy row so df starts with 2 rows,
             # needed for DatetimeRangeWidget to derive slider step from date_col[1] - date_col[0]
-            if msg.is_bar():
-                resolution_seconds = Resolution(msg.resolution).to_seconds()
-            else:
-                # for tick data, use 1 second as the dummy interval
-                resolution_seconds = 1
+            # for tick data, use 1 second as the dummy interval
+            resolution_seconds = data_point.resolution.to_seconds() if is_bar else 1
             dummy = new_row.with_columns(
                 # cast back to ns: subtracting a timedelta downcasts datetime[ns] -> datetime[us],
                 # which would then fail to concat with the ns-precision new_row below
@@ -122,13 +120,11 @@ class StreamingMarketFeedMixin:
             new_date = new_row["date"][0]
             if new_date == last_date:
                 # same bar — replace last row
-                if msg.is_bar():
+                if is_bar:
                     df = nw.concat([existing_df.head(-1), new_row])
                 # NOTE: tick data could have the same timestamp!
-                elif msg.is_tick():
-                    df = nw.concat([existing_df, new_row])
                 else:
-                    raise ValueError(f"Unsupported streaming message type: {type(msg)}")
+                    df = nw.concat([existing_df, new_row])
             elif new_date > last_date:
                 df = nw.concat([existing_df, new_row])
             else:
@@ -137,26 +133,29 @@ class StreamingMarketFeedMixin:
                 )
         return df
 
-    def _create_msg_key(self, msg: MarketDataMessage) -> MessageKey:
+    def _create_msg_key(self, msg: Message) -> MessageKey:
         """Create a message key for streaming"""
-        msg_key = (msg.product, msg.resolution)
+        msg_key = cast("MessageKey", (msg["product"], msg["resolution"]))
         # set the first product as active by default
         if self._active_msg_key is None:
             self._active_msg_key = msg_key
         return msg_key
 
-    # NOTE: this is added to streaming feed as a custom transformation
-    def _on_streaming_callback(self, msg: MarketDataMessage) -> MarketDataMessage:
-        # for bar data, skip incremental updates unless incremental_update is enabled
-        if (
-            msg.is_bar()
-            and not self._control["incremental_update"]
-            and msg.is_incremental
-        ):  # pyright: ignore[reportAttributeAccessIssue]
-            return msg
+    # NOTE: this is added to streaming feed as a user transformation, so it must return the message
+    def _on_streaming_callback(self, msg: Message) -> Message:
+        from pfund_blocks.datas.bar_data import Bar
 
-        msg_key = self._create_msg_key(msg)
-        df = self._create_streaming_df(msg_key, msg)
-        self._update_streaming_df(msg_key, df)
+        # NOTE: a message can hold several data points, or None if there is nothing new, e.g. after resampling
+        for data_point in msg["data"] or []:
+            # for bar data, skip incremental updates unless incremental_update is enabled
+            if (
+                isinstance(data_point, Bar)
+                and not self._control["incremental_update"]
+                and not data_point.is_closed
+            ):
+                continue
+            msg_key = self._create_msg_key(msg)
+            df = self._create_streaming_df(msg_key, data_point)
+            self._update_streaming_df(msg_key, df)
 
         return msg

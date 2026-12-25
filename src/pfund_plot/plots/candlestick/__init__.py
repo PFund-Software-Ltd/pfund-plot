@@ -4,8 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar, cast
 
 if TYPE_CHECKING:
-    from pfeed.requests.market_feed_stream_request import MarketFeedStreamRequest
-    from pfund_blocks.resolution import Resolution
+    from pfeed.market.requests import MarketFeedStreamRequest
 
     from pfund_plot.widgets.base import BaseStreamingWidget, BaseWidget
 
@@ -70,8 +69,7 @@ class Candlestick(StreamingMarketFeedMixin, BasePlot):
 
     def _start_streaming(self):
         requests = cast("list[MarketFeedStreamRequest]", self._feed._requests)
-        assert all(
-            cast("Resolution", request.target_resolution).is_bar()
-            for request in requests
-        ), "candlestick streaming only supports bar data"
+        assert all(request.target_resolution.is_bar() for request in requests), (
+            "candlestick streaming only supports bar data"
+        )
         super()._start_streaming()

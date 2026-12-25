@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from panel.io.server import Server
     from panel.pane import Pane
     from panel.viewable import Viewable
-    from pfeed.feeds.market_feed import MarketFeed
+    from pfeed.market.feed import MarketFeed
 
     from pfund_plot.enums import DisplayMode, PlottingBackend
     from pfund_plot.plots.plot import BasePlot
