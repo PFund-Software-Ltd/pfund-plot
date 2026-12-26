@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 if TYPE_CHECKING:
     from narwhals.typing import IntoFrame
 
+    from pfund_plot.enums import PlottingBackend
     from pfund_plot.typing import Control, Plot, Style
 
 import narwhals as nw
@@ -36,6 +37,11 @@ class Marker(Scatter):
         plt.marker(df, x='date', y='pnl')
         plt.ohlc(df) * plt.marker(df, x='date', y='close', signal='trade')
     """
+
+    # don't inherit the class-level settings from Scatter, e.g. plt.scatter.set_style() shouldn't affect markers
+    _style: ClassVar[Style | None] = None
+    _control: ClassVar[Control | None] = None
+    _backend: ClassVar[PlottingBackend | None] = None
 
     def __init__(
         self,

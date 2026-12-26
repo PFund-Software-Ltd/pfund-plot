@@ -888,7 +888,9 @@ class BasePlot:
 
     @classmethod
     def set_style(cls, style: dict | None = None):
-        """Set the class-level style for the plot."""
+        """Set the class-level style, new plots start from it."""
+        if cls._backend is None:
+            cls.set_backend(cls.get_supported_backends()[0])
         cls._style = cls._create_style(style, cls._backend, cls.style)
 
     @staticmethod
@@ -912,15 +914,22 @@ class BasePlot:
         """Set the instance-level style for the plot.
 
         Args:
-            style: updates the current style, if None, reset to the default style.
+            style: updates the current style, if None, reset to the class-level style.
         """
-        if style is not None and self._style is not None:
+        cls = type(self)
+        if style is None:
+            # the class-level style belongs to the class-level backend, other backends have different defaults
+            if self._backend == cls._backend:
+                style = cls._style
+        elif self._style is not None:
             style = {**self._style, **style}
         self._style = self._create_style(style, self._backend, self.style)
 
     @classmethod
     def set_control(cls, control: Control | None = None):
-        """Set the class-level control for the plot."""
+        """Set the class-level control, new plots start from it."""
+        if cls._backend is None:
+            cls.set_backend(cls.get_supported_backends()[0])
         cls._control = cls._create_control(control, cls._backend, cls.control)
 
     @staticmethod
@@ -944,9 +953,14 @@ class BasePlot:
         """Set the instance-level control for the plot.
 
         Args:
-            control: updates the current control, if None, reset to the default control.
+            control: updates the current control, if None, reset to the class-level control.
         """
-        if control is not None and self._control is not None:
+        cls = type(self)
+        if control is None:
+            # the class-level control belongs to the class-level backend, other backends have different defaults
+            if self._backend == cls._backend:
+                control = cls._control
+        elif self._control is not None:
             control = {**self._control, **control}
         self._control = self._create_control(control, self._backend, self.control)
 
