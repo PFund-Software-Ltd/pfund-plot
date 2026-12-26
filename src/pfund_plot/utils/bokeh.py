@@ -132,7 +132,9 @@ def create_hover_scatter(
     """
     import holoviews as hv
 
-    native_df = df.to_native()
+    # NOTE: must be pandas (hvplot also converts to pandas internally), bokeh can't compare polars series
+    # of different lengths, so updating the plot crashes, e.g. when moving the slider or streaming
+    pandas_df = df.to_pandas()
     hover_tool = create_bundled_hover_tool(df, x_col, y_cols, datetime_precision)
     scatter_opts: dict[str, Any] = dict(
         size=7 if marker else 15,
@@ -144,12 +146,12 @@ def create_hover_scatter(
     kdims = [x_col or "index"]
 
     if len(y_cols) == 1:
-        return hv.Scatter(native_df, kdims=kdims, vdims=[y_cols[0]]).opts(
+        return hv.Scatter(pandas_df, kdims=kdims, vdims=[y_cols[0]]).opts(
             **scatter_opts
         )
     else:
         scatters = {
-            y_col: hv.Scatter(native_df, kdims=kdims, vdims=[y_col]).opts(
+            y_col: hv.Scatter(pandas_df, kdims=kdims, vdims=[y_col]).opts(
                 **scatter_opts
             )
             for y_col in y_cols

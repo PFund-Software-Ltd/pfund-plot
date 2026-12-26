@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Any, Literal
 if TYPE_CHECKING:
     from holoviews.core.overlay import Overlay
 
+import datetime
+
 import narwhals as nw
 
 from pfund_plot.enums import PlottingBackend
@@ -74,6 +76,26 @@ def control(
     return locals()
 
 
+def _pad_single_candle(
+    df: nw.DataFrame[Any], date_col: str, ohlc_cols: list[str]
+) -> nw.DataFrame[Any]:
+    """Add an empty candle on each side of a single candle.
+
+    hvplot derives the candle width from the gap between rows, so it crashes when there is only one,
+    e.g. when the datetime range slider is narrowed down to one candle.
+    """
+    df = df.with_columns(nw.col(ohlc_cols).cast(nw.Float64))
+    empty_candles = [
+        df.with_columns(
+            # adding a timedelta could change the time unit, cast it back so that concat works
+            (nw.col(date_col) + offset).cast(df.schema[date_col]),
+            *[nw.lit(None, dtype=nw.Float64).alias(col) for col in ohlc_cols],
+        )
+        for offset in (-datetime.timedelta(minutes=1), datetime.timedelta(minutes=1))
+    ]
+    return nw.concat([empty_candles[0], df, empty_candles[1]])
+
+
 def plot(
     df: nw.DataFrame[Any],
     style: dict[str, Any],
@@ -96,6 +118,8 @@ def plot(
     value_cols = ohlc_cols + [
         col for col in Candlestick.OPTIONAL_COLS if col in df.columns
     ]
+    if df.shape[0] == 1:
+        df = _pad_single_candle(df, date_col, ohlc_cols)
     return (
         df.to_native()
         .hvplot.ohlc(

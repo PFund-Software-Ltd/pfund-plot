@@ -130,6 +130,10 @@ class DatetimeRangeWidget(BaseWidget):
 
     def _derive_slider_step(self) -> int:
         date_col = self._df["date"]
+        if date_col.len() < 2:
+            # can't infer resolution from a single row, use 1 second,
+            # which is the full range of the slider in this case, see round_date()
+            return 1000
         # infer resolution from data
         resolution_ms = (date_col[1] - date_col[0]).total_seconds() * 1000
         # use 5x resolution as step, so user can move meaningfully but not too coarsely

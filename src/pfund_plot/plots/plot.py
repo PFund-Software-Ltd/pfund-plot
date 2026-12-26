@@ -864,6 +864,9 @@ class BasePlot:
                     style=TextStyle.BOLD + RichColor.YELLOW,
                 )
                 await asyncio.sleep(1)
+        for overlay in self._overlays:
+            if overlay.is_streaming():
+                await overlay._wait_for_streaming_ready_async()
 
     def _render(self) -> RenderedResult:
         self._create()
@@ -906,7 +909,13 @@ class BasePlot:
         return {**default_style, **style}
 
     def _set_style(self, style: Style | None = None):
-        """Set the instance-level style for the plot."""
+        """Set the instance-level style for the plot.
+
+        Args:
+            style: updates the current style, if None, reset to the default style.
+        """
+        if style is not None and self._style is not None:
+            style = {**self._style, **style}
         self._style = self._create_style(style, self._backend, self.style)
 
     @classmethod
@@ -932,7 +941,13 @@ class BasePlot:
         return {**default_control, **control}
 
     def _set_control(self, control: Control | None = None):
-        """Set the instance-level control for the plot."""
+        """Set the instance-level control for the plot.
+
+        Args:
+            control: updates the current control, if None, reset to the default control.
+        """
+        if control is not None and self._control is not None:
+            control = {**self._control, **control}
         self._control = self._create_control(control, self._backend, self.control)
 
     @classmethod
@@ -1030,6 +1045,9 @@ class BasePlot:
 
         if backend == PlottingBackend.panel:
             raise ValueError("Panel backend does not support figure property")
+        elif backend in [PlottingBackend.altair, PlottingBackend.holoviews]:
+            # plot is from plt.altair() or plt.holoviews(), already the library's own object
+            fig = cast("RawFigure", plot)
         elif backend in [
             PlottingBackend.bokeh,
             PlottingBackend.plotly,
