@@ -29,10 +29,12 @@ import time
 
 import narwhals as nw
 import panel as pn
+from panel.viewable import Viewable
 from pfund_kit.style import RichColor, TextStyle, cprint
 
 from pfund_plot.canvas import CANVASES, BaseCanvas
 from pfund_plot.enums import DisplayMode, NotebookType, PlottingBackend
+from pfund_plot.plots.lazy import BACKGROUND_STYLES
 from pfund_plot.streaming import MarketFeedStream, is_feed
 from pfund_plot.widgets.toolbox import Toolbox
 
@@ -323,6 +325,12 @@ class BasePlot:
             for overlay in self._overlays:
                 overlay._parent_plot = self
             self._component = self._toolbox.attach(self._component)
+            # svelte without widgets in marimo is a mo.vstack, the chart draws its own background
+            if isinstance(self._component, Viewable):
+                self._component.styles = {
+                    **BACKGROUND_STYLES,
+                    **self._component.styles,
+                }
 
     def _add_periodic_callback(self, callback: Callable[..., Any]):
         """Add a periodic callback to the renderer.

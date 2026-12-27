@@ -57,6 +57,12 @@ def configure(
                 v = PanelDesign[v.lower()]
             setattr(config, k, v)
 
+    # the config object only stores them, Panel needs to be told
+    if theme is not None:
+        pn.extension(theme=config.theme)
+    if design is not None:
+        pn.extension(design=config.design)
+
     config.ensure_dirs()
 
     if persist:
@@ -80,8 +86,13 @@ class PFundPlotConfig(Configuration):
         self.disable_widgets: bool = self._data.get("disable_widgets", False)
         self.theme = self._data.get("theme", PanelTheme.default)
         self.design = self._data.get("design", PanelDesign.native)
-        pn.extension(theme=self.theme)
-        pn.extension(design=self.design)
+        # NOTE: the config is created lazily, i.e. possibly after the user has called e.g.
+        # pn.extension(theme="dark"). The config file always has a theme and a design, so
+        # don't apply Panel's defaults, they would reset what the user has set.
+        if self.theme != PanelTheme.default:
+            pn.extension(theme=self.theme)
+        if self.design != PanelDesign.native:
+            pn.extension(design=self.design)
 
     def to_dict(self) -> dict[str, Any]:
         return {

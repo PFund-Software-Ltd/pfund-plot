@@ -11,6 +11,15 @@ from panel import Tabs
 
 __all__ = ["control", "plot", "style"]
 
+# Bokeh hardcodes the active tab's text color and the hover color for light backgrounds,
+# make them follow Panel's theme, otherwise they are unreadable in the dark theme.
+TABS_STYLESHEET = """
+:host {
+  --color: var(--background-text-color, #18191d);
+  --hover-color: var(--surface-color, #f9f9f9);
+}
+"""
+
 
 def style(
     height: int | None = None,
@@ -59,4 +68,5 @@ def plot(
         dynamic=control["dynamic"],
         closable=control["closable"],
         tabs_location=control["position"],
+        stylesheets=[TABS_STYLESHEET],
     )

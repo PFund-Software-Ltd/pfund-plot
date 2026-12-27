@@ -152,8 +152,14 @@ class SvelteCanvas(BaseCanvas):
 
     def create_pane(self, df: nw.DataFrame[Any] | None) -> Pane:
         plot = self._plot
-        self.anywidget = plot._plot_func(df, plot._style, plot._control)
-        return pn.pane.IPyWidget(self.anywidget)
+        self.anywidget = widget = cast(
+            "AnyWidget", plot._plot_func(df, plot._style, plot._control)
+        )
+        if plot._is_using_marimo_svelte_combo():
+            from pfund_plot.utils.marimo import connect_anywidget_to_marimo
+
+            connect_anywidget_to_marimo(widget)
+        return pn.pane.IPyWidget(widget)
 
     def update(self, df: nw.DataFrame[Any]) -> None:
         assert self.anywidget is not None, "anywidget is not set"

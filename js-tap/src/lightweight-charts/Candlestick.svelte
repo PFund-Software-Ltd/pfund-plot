@@ -221,7 +221,7 @@
   layer) means they render identically across every host — marimo, jupyter,
   browser, desktop. Empty string ⇒ the element is omitted entirely.
 -->
-<div class="candlestick">
+<div class="candlestick" style:background-color={bgColor}>
   {#if title}<div class="title">{title}</div>{/if}
   <div class="plot-row">
     {#if ylabel}<div class="ylabel">{ylabel}</div>{/if}
@@ -255,7 +255,8 @@
 
 <style>
   /* Match lightweight-charts' default text (sans-serif, black) so the labels
-     read as part of the chart rather than the surrounding page. */
+     read as part of the chart rather than the surrounding page. The background is
+     bgColor for the same reason, black is unreadable on a dark page. */
   .candlestick {
     display: inline-block;
     font-family:

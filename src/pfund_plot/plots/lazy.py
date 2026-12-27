@@ -22,9 +22,32 @@ if TYPE_CHECKING:
 
 import panel as pn
 
+# Panel components are transparent but their text color assumes the background of Panel's theme,
+# e.g. tab names and widget labels are dark text on a dark page in marimo's dark mode.
+# So draw the background too, looked up in the same order as Panel looks up its text color:
+# VS Code's theme, JupyterLab's theme, then Panel's own theme.
+BACKGROUND_STYLES = {
+    "background-color": "var(--vscode-notebook-editorBackground, var(--jp-layout-color0, var(--panel-background-color)))"
+}
+
+# Plots stretch to fill the available height, with a minimum height computed by Panel. It only counts
+# children with a known height (the figure, not the widgets), so without spare height, e.g. in a notebook,
+# the widgets overflow and are covered by the plot below. So never let a plot be shorter than its content.
+FIT_CONTENT_STYLESHEET = """
+:host > .bk-Row,
+:host > .bk-Column,
+:host > .bk-panel-models-layout-Column {
+  min-height: max-content !important;
+}
+"""
+
 
 class LazyRow(pn.Row):
     """A pn.Row subclass that supports + and | operators for chaining."""
+
+    def __init__(self, *objects: Any, **params: Any):
+        params.setdefault("styles", BACKGROUND_STYLES)
+        super().__init__(*objects, **params)
 
     def __add__(self, other: LazyPlot | Viewable) -> LazyRow:
         right = other.component if isinstance(other, LazyPlot) else other
@@ -37,6 +60,11 @@ class LazyRow(pn.Row):
 
 class LazyColumn(pn.Column):
     """A pn.Column subclass that supports + and | operators for chaining."""
+
+    def __init__(self, *objects: Any, **params: Any):
+        params.setdefault("styles", BACKGROUND_STYLES)
+        params.setdefault("stylesheets", [FIT_CONTENT_STYLESHEET])
+        super().__init__(*objects, **params)
 
     def __add__(self, other: LazyPlot | Viewable) -> LazyRow:
         right = other.component if isinstance(other, LazyPlot) else other

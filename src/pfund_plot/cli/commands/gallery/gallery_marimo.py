@@ -209,6 +209,21 @@ def _():
 @app.cell(column=1, hide_code=True)
 def _():
     mo.md(r"""
+    # Svelte: Candlestick
+    """)
+    return
+
+
+@app.cell
+def _():
+    svelte_candlestick = plt.ohlc(df).backend("svelte")
+    svelte_candlestick
+    return
+
+
+@app.cell(column=2, hide_code=True)
+def _():
+    mo.md(r"""
     # Operators: "+" and "|"
     """)
     return
@@ -345,7 +360,7 @@ def _():
     return
 
 
-@app.cell(column=2, hide_code=True)
+@app.cell(column=3, hide_code=True)
 def _():
     mo.md(r"""
     # Reactive Widgets
