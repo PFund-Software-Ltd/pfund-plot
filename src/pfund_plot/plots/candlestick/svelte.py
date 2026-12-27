@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import narwhals as nw
+import panel as pn
 import traitlets
 from anywidget import AnyWidget
 
@@ -14,6 +15,8 @@ __all__ = ["CandlestickWidget", "control", "plot", "style"]
 DEFAULT_HEIGHT = 280
 DEFAULT_WIDTH = 670
 DEFAULT_NUM_DATA = 150
+# same as the background of bokeh plots in Panel's dark theme
+DARK_BG_COLOR = "#212529"
 
 # Live build output in the repo, written by `pixi run js-watch`
 # (vite build --watch). Present only in a source checkout.
@@ -60,11 +63,16 @@ class CandlestickWidget(AnyWidget):
             "ylabel": style["ylabel"],
             "pos_color": style["pos_color"],
             "neg_color": style["neg_color"],
-            "bg_color": style["bg_color"],
+            # the frontend picks the colors of the text, grid etc. that are readable on it
+            "bg_color": style["bg_color"] or self._get_theme_bg_color(),
             "grid": style["grid"],
         }
         self.control = {"datetime_precision": control["datetime_precision"]}
         self.update_data(df)
+
+    @staticmethod
+    def _get_theme_bg_color() -> str:
+        return DARK_BG_COLOR if pn.config.theme == "dark" else "white"
 
     @staticmethod
     def _format_data(df: nw.DataFrame[Any]) -> list[dict[str, Any]]:
@@ -102,7 +110,7 @@ def style(
     ylabel: str = "price",
     pos_color: str = "#26a69a",
     neg_color: str = "#ef5350",
-    bg_color: str = "white",
+    bg_color: str = "",  # empty string by default to use the theme color
     grid: bool = True,
     total_height: int | None = None,
     height: int = DEFAULT_HEIGHT,
@@ -118,7 +126,8 @@ def style(
             (lightweight-charts has no axis titles, so it's rendered as HTML.)
         pos_color: the color of the upward candle, hex code is supported
         neg_color: the color of the downward candle, hex code is supported
-        bg_color: the background color of the plot, hex code is supported
+        bg_color: the background color of the plot, hex code is supported.
+            If empty, follow Panel's theme, e.g. plt.configure(theme="dark").
         grid: whether to show the grid
         total_height: the height of the component (including the figure + widgets)
         height: the height of the figure

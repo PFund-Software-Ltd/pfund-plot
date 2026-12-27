@@ -38,6 +38,42 @@
     datetimePrecision?: "d" | "s";
   } = $props();
 
+  // Everything drawn on top of the background, picked by how bright bgColor is
+  // (rather than by a theme flag) so that any bgColor stays readable. LIGHT holds
+  // lightweight-charts' own defaults, spelled out so that switching from dark back
+  // to light resets them.
+  const LIGHT = {
+    text: "black",
+    grid: "#D6DCDE",
+    border: "#2B2B43",
+    crosshair: "#9598A1",
+    crosshairLabel: "#131722",
+  };
+  const DARK = {
+    text: "#E0E0E0",
+    grid: "rgba(224, 224, 224, 0.15)",
+    border: "rgba(224, 224, 224, 0.4)",
+    crosshair: "#9598A1",
+    crosshairLabel: "#4C525E",
+  };
+
+  // Whether a CSS color is dark. The browser parses it (a canvas pixel), so names,
+  // hex, rgb() etc. all work. Invalid or see-through colors count as light.
+  function isDark(color: string): boolean {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    ctx.fillStyle = "white";
+    ctx.fillStyle = color; // ignored if invalid, i.e. stays white
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return a >= 128 && 0.299 * r + 0.587 * g + 0.114 * b < 128;
+  }
+
+  const dark = $derived(isDark(bgColor));
+  const colors = $derived(dark ? DARK : LIGHT);
+
   let chartContainer: HTMLDivElement;
   let chart: IChartApi | undefined;
   let series: ISeriesApi<"Candlestick"> | undefined;
@@ -127,16 +163,28 @@
     width,
     height,
     layout: {
-      textColor: "black",
+      textColor: colors.text,
       background: { type: ColorType.Solid, color: bgColor },
     },
     // grid (from Python) toggles both gridline families at once, matching the
     // Bokeh backend's single `grid` flag.
     grid: {
-      vertLines: { visible: grid },
-      horzLines: { visible: grid },
+      vertLines: { visible: grid, color: colors.grid },
+      horzLines: { visible: grid, color: colors.grid },
     },
+    crosshair: {
+      vertLine: {
+        color: colors.crosshair,
+        labelBackgroundColor: colors.crosshairLabel,
+      },
+      horzLine: {
+        color: colors.crosshair,
+        labelBackgroundColor: colors.crosshairLabel,
+      },
+    },
+    rightPriceScale: { borderColor: colors.border },
     timeScale: {
+      borderColor: colors.border,
       // fitContent() refuses to compress bars below minBarSpacing (default
       // 0.5px), so a long series (e.g. ~13y of daily bars in 700px ≈ 0.2px/bar)
       // gets clipped on the left and must be dragged into view. Lower the floor
@@ -221,7 +269,12 @@
   layer) means they render identically across every host — marimo, jupyter,
   browser, desktop. Empty string ⇒ the element is omitted entirely.
 -->
-<div class="candlestick" style:background-color={bgColor}>
+<div
+  class="candlestick"
+  class:dark
+  style:background-color={bgColor}
+  style:color={colors.text}
+>
   {#if title}<div class="title">{title}</div>{/if}
   <div class="plot-row">
     {#if ylabel}<div class="ylabel">{ylabel}</div>{/if}
@@ -255,14 +308,13 @@
 
 <style>
   /* Match lightweight-charts' default text (sans-serif, black) so the labels
-     read as part of the chart rather than the surrounding page. The background is
-     bgColor for the same reason, black is unreadable on a dark page. */
+     read as part of the chart rather than the surrounding page. The background
+     (bgColor) and the text color are set inline for the same reason. */
   .candlestick {
     display: inline-block;
     font-family:
       -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu,
       sans-serif;
-    color: black;
   }
   .title {
     text-align: center;
@@ -309,11 +361,19 @@
   .tooltip.flip {
     transform: translate(-100%, 12px) translateX(-12px);
   }
+  .dark .tooltip {
+    background: rgba(43, 48, 53, 0.92);
+    border-color: rgba(224, 224, 224, 0.25);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  }
   /* Fixed-width label gutter so the OHLC numbers line up in a column. */
   .tooltip span {
     display: inline-block;
     width: 1.1em;
     color: #787b86;
     font-weight: bold;
+  }
+  .dark .tooltip span {
+    color: #9598a1;
   }
 </style>
