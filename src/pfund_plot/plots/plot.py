@@ -34,7 +34,7 @@ from pfund_kit.style import RichColor, TextStyle, cprint
 
 from pfund_plot.canvas import CANVASES, BaseCanvas
 from pfund_plot.enums import DisplayMode, NotebookType, PlottingBackend
-from pfund_plot.plots.lazy import BACKGROUND_STYLES
+from pfund_plot.plots.lazy import BACKGROUND_STYLES, FIT_CONTENT_STYLESHEET
 from pfund_plot.streaming import MarketFeedStream, is_feed
 from pfund_plot.widgets.toolbox import Toolbox
 
@@ -331,6 +331,10 @@ class BasePlot:
                     **BACKGROUND_STYLES,
                     **self._component.styles,
                 }
+                self._component.stylesheets = [
+                    *self._component.stylesheets,
+                    FIT_CONTENT_STYLESHEET,
+                ]
 
     def _add_periodic_callback(self, callback: Callable[..., Any]):
         """Add a periodic callback to the renderer.
@@ -600,6 +604,15 @@ class BasePlot:
                 if not self._is_hvplot(overlay_plot):
                     raise TypeError("Operation '*' only supports Holoviews plots.")
                 result = result * overlay_plot
+            # otherwise the title, axis labels and height of the last overlay are used
+            if self._style:
+                result = result.opts(
+                    **{
+                        key: self._style[key]
+                        for key in ("title", "xlabel", "ylabel", "height")
+                        if key in self._style
+                    }
+                )
         if self._holoviews_opts and self._is_hvplot(result):
             for args, kwargs in self._holoviews_opts:
                 result = result.opts(*args, **kwargs)

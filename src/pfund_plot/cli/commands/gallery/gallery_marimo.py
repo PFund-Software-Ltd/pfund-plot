@@ -245,9 +245,9 @@ def _():
 
 @app.cell
 def _():
-    plt.ohlc(df).backend("bokeh") * plt.label(
-        df, x="date", y="close", text="label"
-    ) * plt.marker(df, x="date", y="close", signal="trade")
+    plt.ohlc(df).backend("bokeh") * plt.marker(
+        df, x="date", signal="trade", text="label"
+    )
     return
 
 

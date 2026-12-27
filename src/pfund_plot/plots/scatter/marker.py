@@ -20,14 +20,18 @@ __all__ = ["Marker"]
 class Marker(Scatter):
     """Marker plot that colors points by signal direction.
 
-    Positive signal values (>= 0) get one color/marker, negative values get another.
+    Positive signal values get one color/marker, negative values get another.
+    Rows with a signal of 0 or an empty signal are not drawn.
+    Without y, positive signals are placed below the candle's low and negative ones above its high.
 
     Args:
         data: DataFrame with marker positions
         x: Column name for x-axis position
-        y: Column name for y-axis position (e.g. 'close' price)
+        y: Column name for y-axis position (e.g. 'close' price).
+            If None, markers are placed below 'low' or above 'high', which must be in the data.
         signal: Column whose sign determines positive/negative styling.
-            If None, defaults to the y column.
+            If None, defaults to the y column, where 0 is drawn as positive.
+        text: Column with the text shown next to each marker, below positive and above negative ones.
         pos_color: Color for positive values (default: 'green')
         neg_color: Color for negative values (default: 'red')
         pos_marker: Marker shape for positive values (default: 'triangle_up')
@@ -35,7 +39,7 @@ class Marker(Scatter):
 
     Example:
         plt.marker(df, x='date', y='pnl')
-        plt.ohlc(df) * plt.marker(df, x='date', y='close', signal='trade')
+        plt.ohlc(df) * plt.marker(df, x='date', signal='trade', text='label')
     """
 
     # don't inherit the class-level settings from Scatter, e.g. plt.scatter.set_style() shouldn't affect markers
@@ -72,26 +76,38 @@ class Marker(Scatter):
             "star",
         ] = "triangle_down",
         name: str | None = None,
+        text: str | None = None,
         **reactive_params: Any,
     ):
         self._signal = signal
+        self._text = text
         self._pos_color = pos_color
         self._neg_color = neg_color
         self._pos_marker = pos_marker
         self._neg_marker = neg_marker
         super().__init__(data=data, x=x, y=y, name=name, **reactive_params)
+        self._plot_kwargs.update(signal=signal, text=text)
 
     @property
     def _plot_func(self) -> Callable[[nw.DataFrame[Any], Style, Control], Plot]:
         """Runs the plot function for the current backend."""
         import importlib
 
-        module_path = f"pfund_plot.plots.scatter.{self._backend}"
+        module_path = f"pfund_plot.plots.scatter.marker_{self._backend}"
         module = importlib.import_module(module_path)
         return module.plot
 
     def _standardize_df(self, df: IntoFrame) -> nw.DataFrame[Any]:
         df: nw.DataFrame[Any] = super()._standardize_df(df)
+        if self._y is None:
+            if self._signal is None:
+                raise ValueError("marker requires 'signal' when 'y' is not provided")
+            if not {"low", "high"} <= set(df.columns):
+                raise ValueError(
+                    "marker requires 'y' when the data has no 'low' and 'high' columns"
+                )
+        if self._text is not None and self._text not in df.columns:
+            raise ValueError(f"text column '{self._text}' is not in the data")
         signal_col = self._signal if self._signal else self._y
         is_positive = nw.col(signal_col) >= 0
         df = df.with_columns(
