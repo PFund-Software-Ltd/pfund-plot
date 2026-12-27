@@ -30,10 +30,12 @@ class TickerSelectWidget(BaseStreamingWidget):
     ):
         super().__init__(streaming_dfs, active_key, update_callback)
         msg_keys = list(streaming_dfs.keys())
+        # NOTE: not pn.ui.Select, see infer_widget()
         self._select = pn.widgets.Select(
-            name="Ticker",
+            label="Ticker",
             options=self._build_options(msg_keys),
             value=active_key,
+            width=300,  # fits names like "BYBIT_ETH_USDT_PERPETUAL"
         )
         self._watcher = self._select.param.watch(self._on_select, "value")
 

@@ -33,7 +33,9 @@ BACKGROUND_STYLES = {
 # Plots stretch to fill the available height, with a minimum height computed by Panel. It only counts
 # children with a known height (the figure, not the widgets), so without spare height, e.g. in a notebook,
 # the widgets overflow and are covered by the plot below. So never let a plot be shorter than its content.
+# ":host" is the plot itself: in notebooks, the Material UI design wraps it in a container that ignores its content.
 FIT_CONTENT_STYLESHEET = """
+:host,
 :host > .bk-Row,
 :host > .bk-Column,
 :host > .bk-panel-models-layout-Column {
@@ -47,6 +49,7 @@ class LazyRow(pn.Row):
 
     def __init__(self, *objects: Any, **params: Any):
         params.setdefault("styles", BACKGROUND_STYLES)
+        params.setdefault("stylesheets", [FIT_CONTENT_STYLESHEET])
         super().__init__(*objects, **params)
 
     def __add__(self, other: LazyPlot | Viewable) -> LazyRow:

@@ -18,6 +18,10 @@ TABS_STYLESHEET = """
   --color: var(--background-text-color, #18191d);
   --hover-color: var(--surface-color, #f9f9f9);
 }
+/* the Material design draws a line in the text color under every inactive tab */
+.bk-header .bk-tab:not(.bk-active):not(:hover):not(:focus) {
+  border-color: transparent;
+}
 """
 
 

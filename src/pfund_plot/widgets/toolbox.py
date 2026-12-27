@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     import narwhals as nw
-    from panel.widgets import Widget as PanelWidget
+    from panel.widgets.base import WidgetBase as PanelWidget
 
     from pfund_plot.plots.plot import BasePlot
     from pfund_plot.typing import Component
@@ -16,6 +16,9 @@ if TYPE_CHECKING:
     WidgetKind = Literal["widgets", "streaming_widgets"]
 
 import panel as pn
+from panel.widgets.base import WidgetBase
+
+WIDGET_WIDTH = 200
 
 
 def infer_widget(name: str, value: Any) -> PanelWidget:
@@ -25,30 +28,42 @@ def infer_widget(name: str, value: Any) -> PanelWidget:
         Panel widget    → used as-is (escape hatch for full customization)
         list            → Select dropdown (first item is default)
         (min, max, val) → IntSlider if val is int, FloatSlider if float
-        bool            → Toggle button
+        bool            → Switch
         str             → TextInput
 
     The param name is used as the widget label,
     with underscores replaced by spaces and title-cased (e.g. 'num_bars' → 'Num Bars').
     """
-    if isinstance(value, pn.widgets.Widget):
+    # NOTE: not pn.widgets.Widget, some pn.ui widgets (e.g. TextInput, Switch) don't inherit from it
+    if isinstance(value, WidgetBase):
         return value
     label = name.replace("_", " ").title()
     if isinstance(value, list):
-        return pn.widgets.Select(name=label, options=value, value=value[0])
+        # NOTE: not pn.ui.Select, its menu can't be used when the plot is shown more than once,
+        # e.g. in two notebook cells, because the menus of all the copies open together
+        return pn.widgets.Select(
+            label=label, options=value, value=value[0], width=WIDGET_WIDTH
+        )
     if isinstance(value, tuple) and len(value) == 3:
         min_val, max_val, default = value
         SliderClass = (
-            pn.widgets.FloatSlider
-            if isinstance(default, float)
-            else pn.widgets.IntSlider
+            pn.ui.FloatSlider if isinstance(default, float) else pn.ui.IntSlider
         )
-        return SliderClass(name=label, start=min_val, end=max_val, value=default)
+        return SliderClass(
+            label=label,
+            start=min_val,
+            end=max_val,
+            value=default,
+            size="small",
+            width=WIDGET_WIDTH,
+        )
     # NOTE: bool check must come before any future int check, since bool is a subclass of int
     if isinstance(value, bool):
-        return pn.widgets.Toggle(name=label, value=value)
+        return pn.ui.Switch(label=label, value=value)
     if isinstance(value, str):
-        return pn.widgets.TextInput(name=label, value=value)
+        return pn.ui.TextInput(
+            label=label, value=value, size="small", width=WIDGET_WIDTH
+        )
     raise ValueError(
         f"Cannot create widget from {type(value).__name__} for param '{name}'. "
         + "Pass a list, tuple (min, max, default), bool, str, or a Panel widget."

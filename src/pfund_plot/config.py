@@ -40,6 +40,7 @@ def configure(
     It will override the existing config values from the existing config file or the default values.
     Args:
         theme: the theme to use for the panel, equivalent to pn.config.theme. default is 'default'.
+        design: the design to use for the panel, equivalent to pn.config.design. default is 'material-ui'.
         write: If True, the config will be saved to the config file.
     """
     config = get_config()
@@ -54,7 +55,7 @@ def configure(
             elif k == "theme":
                 v = PanelTheme[v.lower()]
             elif k == "design":
-                v = PanelDesign[v.lower()]
+                v = PanelDesign[v.lower().replace("-", "_")]
             setattr(config, k, v)
 
     # the config object only stores them, Panel needs to be told
@@ -85,13 +86,14 @@ class PFundPlotConfig(Configuration):
 
         self.disable_widgets: bool = self._data.get("disable_widgets", False)
         self.theme = self._data.get("theme", PanelTheme.default)
-        self.design = self._data.get("design", PanelDesign.native)
+        self.design = self._data.get("design", PanelDesign.material_ui)
         # NOTE: the config is created lazily, i.e. possibly after the user has called e.g.
         # pn.extension(theme="dark"). The config file always has a theme and a design, so
         # don't apply Panel's defaults, they would reset what the user has set.
         if self.theme != PanelTheme.default:
             pn.extension(theme=self.theme)
-        if self.design != PanelDesign.native:
+        # Files created when "native" was the default still have it, so it is treated as not set.
+        if self.design not in (PanelDesign.native, PanelDesign.material_ui):
             pn.extension(design=self.design)
 
     def to_dict(self) -> dict[str, Any]:
