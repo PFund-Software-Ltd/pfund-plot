@@ -93,14 +93,10 @@ class DesktopRenderer(BrowserRenderer):
                     ) from None
                 raise
             _ = window_ready.wait()
-
-            def _servable():
-                self.run_periodic_callbacks()
-                return component
-
+            servable = self._create_servable(component)
             thread = Thread(
                 target=lambda: self.serve(
-                    _servable, show=False, threaded=False, port=port
+                    servable, show=False, threaded=False, port=port
                 ),
                 daemon=True,
             )

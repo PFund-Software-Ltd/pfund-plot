@@ -25,9 +25,20 @@ class BaseWidget(ABC):
         self._control: dict[str, Any] = control
         self._update_callback = update_callback
         self._overlays: list[BaseWidget] = []
+        # set when this widget is merged into the same widget of the parent plot
+        self._parent: BaseWidget | None = None
 
     @abstractmethod
     def update_df(self, df: nw.DataFrame[Any]) -> None: ...
+
+    def replace_df(self, df: nw.DataFrame[Any]) -> nw.DataFrame[Any]:
+        """Switch to a completely new df, e.g. after re-fetching data for another product.
+
+        Returns:
+            the part of the new df that should be shown.
+        """
+        self.update_df(df)
+        return df
 
     @abstractmethod
     def get_panel_objects(self) -> list[pn.widgets.Widget]:
@@ -42,6 +53,7 @@ class BaseWidget(ABC):
 
     def add_overlay(self, other: BaseWidget) -> None:
         """Register an overlay widget so this widget's actions also update the overlay."""
+        other._parent = self
         self._overlays.append(other)
 
 

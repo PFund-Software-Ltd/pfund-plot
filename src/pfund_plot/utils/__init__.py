@@ -28,7 +28,7 @@ def load_js(path: str) -> str:
 
 
 def convert_to_datetime(
-    date: str | datetime.datetime | pd.Timestamp,
+    date: str | datetime.date | pd.Timestamp,
 ) -> datetime.datetime:
     """Convert various date types to a naive UTC datetime.
 

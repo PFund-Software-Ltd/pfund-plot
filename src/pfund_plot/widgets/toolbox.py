@@ -302,9 +302,15 @@ class Toolbox:
         return component
 
     def _fetch_reactive_data(self, values: dict[str, Any]) -> nw.DataFrame[Any]:
-        """Re-fetch the plot's data using the callback with the values of the reactive widgets."""
+        """Re-fetch the plot's data using the callback with the values of the reactive widgets.
+
+        Returns:
+            the data to show, i.e. the new data within the period selected in the widgets.
+        """
         df = self._plot._standardize_df(self._reactive_callback(**values))
         self._plot._update_df(df)
+        for widget in self.widgets.values():
+            df = widget.replace_df(df)
         return df
 
     def _bind_reactive_widgets(self, merged: list[Toolbox] | None = None) -> None:
@@ -321,7 +327,7 @@ class Toolbox:
             df = self._fetch_reactive_data(values)
             # update overlays' data BEFORE updating the pane so that the re-render picks them up
             for overlay in merged or []:
-                _ = overlay._fetch_reactive_data(values)
+                overlay._plot._update_df(overlay._fetch_reactive_data(values))
             self._plot._update_pane(df)
 
         for widget in self.reactive_widgets.values():

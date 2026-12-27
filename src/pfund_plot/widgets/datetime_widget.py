@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 if TYPE_CHECKING:
-    from narwhals.typing import Frame
     from param.parameterized import Event
 
 import datetime
@@ -53,19 +52,7 @@ class DatetimeRangeWidget(BaseWidget):
         update_callback: Callable[[nw.DataFrame[Any]], None],
     ):
         super().__init__(df, control, update_callback)
-        date_col = self._df["date"]
-        num_data_shown = date_col.len()
-        if "num_data" in control and control["num_data"] is not None:
-            num_data_shown = min(control["num_data"], num_data_shown)
-        start_date, end_date = (
-            convert_to_datetime(date_col[0]),
-            convert_to_datetime(date_col[-1]),
-        )
-        start_date = round_date(start_date, to="floor")
-        end_date = round_date(end_date, to="ceil")
-        data_shown_start_date = round_date(
-            convert_to_datetime(date_col[-num_data_shown]), to="floor"
-        )
+        start_date, end_date, data_shown_start_date = self._derive_dates()
         self._datetime_range_input = pn.widgets.DatetimeRangeInput(
             name="Datetime Range Input",
             start=start_date,
@@ -106,6 +93,11 @@ class DatetimeRangeWidget(BaseWidget):
     def datetime_range_slider(self) -> pn.widgets.DatetimeRangeSlider:
         return self._datetime_range_slider
 
+    @property
+    def selected_period(self) -> tuple[datetime.datetime, datetime.datetime]:
+        start_date, end_date = self._datetime_range_slider.value
+        return convert_to_datetime(start_date), convert_to_datetime(end_date)
+
     def get_panel_objects(self) -> list[pn.widgets.Widget]:
         return [self._datetime_range_input, self._datetime_range_slider]
 
@@ -114,7 +106,7 @@ class DatetimeRangeWidget(BaseWidget):
         df: nw.DataFrame[Any],
         start_date: datetime.datetime,
         end_date: datetime.datetime,
-    ) -> Frame:
+    ) -> nw.DataFrame[Any]:
         return df.filter((nw.col("date") >= start_date) & (nw.col("date") <= end_date))
 
     def _fan_out_to_overlays(
@@ -127,6 +119,20 @@ class DatetimeRangeWidget(BaseWidget):
         for overlay_widget in self._overlays:
             filtered = self._filter_df(overlay_widget._df, start_date, end_date)
             overlay_widget._update_callback(filtered)
+
+    def _derive_dates(
+        self,
+    ) -> tuple[datetime.datetime, datetime.datetime, datetime.datetime]:
+        """Return the start and end date of the df, and the start date of the data shown by default."""
+        date_col = self._df["date"]
+        num_data_shown = date_col.len()
+        if self._control.get("num_data") is not None:
+            num_data_shown = min(self._control["num_data"], num_data_shown)
+        return (
+            round_date(convert_to_datetime(date_col[0]), to="floor"),
+            round_date(convert_to_datetime(date_col[-1]), to="ceil"),
+            round_date(convert_to_datetime(date_col[-num_data_shown]), to="floor"),
+        )
 
     def _derive_slider_step(self) -> int:
         date_col = self._df["date"]
@@ -209,6 +215,65 @@ class DatetimeRangeWidget(BaseWidget):
             self._slider_watcher = self._datetime_range_slider.param.watch(
                 self._update_datetime_range_slider, "value"
             )
+
+    def replace_df(self, df: nw.DataFrame[Any]) -> nw.DataFrame[Any]:
+        """Switch to a completely new df and keep the selected period if possible.
+
+        If (almost) nothing in the new df is in the selected period, e.g. when switching
+        from minute to daily data, go back to the period shown by default.
+        """
+        self._df = df
+        if self._parent is not None:
+            # the period is selected in the parent plot's widget
+            return self._filter_df(
+                df, *cast("DatetimeRangeWidget", self._parent).selected_period
+            )
+        if df.shape[0] == 0:
+            return df
+
+        slider = self._datetime_range_slider
+        period = self.selected_period
+        start_date, end_date, default_start_date = self._derive_dates()
+        # an end of the slider that wasn't moved by the user follows the new data
+        selected_start = (
+            start_date
+            if period[0] <= convert_to_datetime(slider.start)
+            else max(period[0], start_date)
+        )
+        selected_end = (
+            end_date
+            if period[1] >= convert_to_datetime(slider.end)
+            else min(period[1], end_date)
+        )
+        df_filtered = self._filter_df(df, selected_start, selected_end)
+        if df_filtered.shape[0] < 2:
+            selected_start, selected_end = default_start_date, end_date
+            df_filtered = self._filter_df(df, selected_start, selected_end)
+
+        # silently update the widgets, temporarily remove the watchers
+        self._datetime_range_input.param.unwatch(self._input_watcher)
+        slider.param.unwatch(self._slider_watcher)
+        try:
+            new_period = {
+                "start": start_date,
+                "end": end_date,
+                "value": (selected_start, selected_end),
+            }
+            _ = self._datetime_range_input.param.update(**new_period)
+            _ = slider.param.update(
+                **new_period,
+                step=self._control["slider_step"] or self._derive_slider_step(),
+            )
+        finally:
+            self._input_watcher = self._datetime_range_input.param.watch(
+                self._update_datetime_range_input, "value"
+            )
+            self._slider_watcher = slider.param.watch(
+                self._update_datetime_range_slider, "value"
+            )
+        if self.selected_period != period:
+            self._fan_out_to_overlays(selected_start, selected_end)
+        return df_filtered
 
     # @property
     # def data_slider(self) -> pn.widgets.IntSlider:

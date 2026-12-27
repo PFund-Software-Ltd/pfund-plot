@@ -43,7 +43,8 @@ class BaseRenderer(ABC):
 
     def run_periodic_callbacks(self):
         for periodic_callback in self._periodic_callbacks:
-            periodic_callback.start()
+            if not periodic_callback.running:
+                periodic_callback.start()
 
     def set_port_in_use(self, port: int):
         self._port = port
