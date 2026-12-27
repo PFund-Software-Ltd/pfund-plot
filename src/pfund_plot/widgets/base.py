@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     import narwhals as nw
     import panel as pn
 
-    from pfund_plot.plots.plot import MessageKey, StreamingDfs
+    from pfund_plot.typing import MessageKey, StreamingDfs
 
 
 class BaseWidget(ABC):

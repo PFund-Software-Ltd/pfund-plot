@@ -1,7 +1,7 @@
 # pyright: reportArgumentType=false, reportOptionalMemberAccess=false, reportOptionalSubscript=false, reportCallIssue=false, reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar, cast
+from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
     from pfeed.market.requests import MarketFeedStreamRequest
@@ -9,7 +9,6 @@ if TYPE_CHECKING:
     from pfund_plot.widgets.base import BaseStreamingWidget, BaseWidget
 
 from pfund_plot.enums import PlottingBackend
-from pfund_plot.mixins.streaming_market_feed_mixin import StreamingMarketFeedMixin
 from pfund_plot.plots.plot import BasePlot
 from pfund_plot.widgets.datetime_widget import DatetimeRangeWidget
 from pfund_plot.widgets.ticker_widget import TickerSelectWidget
@@ -33,7 +32,7 @@ class CandlestickControl:
     svelte = svelte_control
 
 
-class Candlestick(StreamingMarketFeedMixin, BasePlot):
+class Candlestick(BasePlot):
     REQUIRED_COLS: ClassVar[list[str]] = ["date", "open", "high", "low", "close"]
     OPTIONAL_COLS: ClassVar[list[str]] = ["volume"]
     SUPPORTED_BACKENDS: ClassVar[list[PlottingBackend]] = [
@@ -63,13 +62,12 @@ class Candlestick(StreamingMarketFeedMixin, BasePlot):
                     "total_height is not supported in the marimo + svelte combo and will be ignored.",
                     style=TextStyle.BOLD + RichColor.YELLOW,
                 )
-            self._component = mo.vstack([self._anywidget])
+            self._component = mo.vstack([self._canvas.anywidget])
         else:
             super()._create_component()
 
-    def _start_streaming(self):
-        requests = cast("list[MarketFeedStreamRequest]", self._feed._requests)
-        assert all(request.target_resolution.is_bar() for request in requests), (
+    def _check_streaming_request(self, request: MarketFeedStreamRequest) -> None:
+        assert request.target_resolution.is_bar(), (
             "candlestick streaming only supports bar data"
         )
-        super()._start_streaming()
+        super()._check_streaming_request(request)

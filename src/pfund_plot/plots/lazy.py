@@ -120,21 +120,23 @@ class LazyPlot:
 
     @property
     def widgets(self) -> Any:
-        if not self._plot._widgets:
-            self._plot._create_widgets()
-        return self._plot._widgets
+        toolbox = self._plot._toolbox
+        if not toolbox.widgets:
+            toolbox.create_widgets()
+        return toolbox.widgets
 
     @property
     def streaming_widgets(self) -> Any:
-        if self._plot.is_streaming() and not self._plot._streaming_widgets:
-            self._plot._create_widgets()
-        return self._plot._streaming_widgets
+        toolbox = self._plot._toolbox
+        if self._plot.is_streaming() and not toolbox.streaming_widgets:
+            toolbox.create_widgets()
+        return toolbox.streaming_widgets
 
     @property
     def reactive_widgets(self) -> Any:
-        if self._plot._reactive_params and not self._plot._reactive_widgets:
-            self._plot._create_reactive_widgets()
-        return self._plot._reactive_widgets
+        toolbox = self._plot._toolbox
+        toolbox.create_reactive_widgets()
+        return toolbox.reactive_widgets
 
     def opts(self, *args: Any, **kwargs: Any) -> LazyPlot:
         """Pass holoviews opts to the underlying plot.
@@ -165,7 +167,8 @@ class LazyPlot:
 
     @property
     def feed(self) -> MarketFeed | None:
-        return self._plot._feed
+        stream = self._plot._stream
+        return stream.feed if stream is not None else None
 
     def style(self, **kwargs) -> LazyPlot:
         """Configure style options.
@@ -250,7 +253,7 @@ class LazyPlot:
         Returns:
             Self for method chaining
         """
-        self._plot._remove_widgets(*WidgetClasses)
+        self._plot._toolbox.remove(*WidgetClasses)
         return self
 
     def _get_existing_server(self) -> Server | None:

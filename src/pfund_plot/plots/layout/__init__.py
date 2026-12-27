@@ -69,19 +69,7 @@ class Layout(BaseLayout):
             return
         for lazyplot in self._plots:
             plot = lazyplot._plot
-            has_widgets = (
-                plot._widgets or plot._streaming_widgets or plot._reactive_widgets
-            )
-            if not has_widgets:
-                for overlay in plot._overlays:
-                    has_widgets = (
-                        overlay._widgets
-                        or overlay._streaming_widgets
-                        or overlay._reactive_widgets
-                    )
-                    if has_widgets:
-                        break
-            if has_widgets:
+            if any(p._toolbox.has_widgets() for p in [plot, *plot._overlays]):
                 cprint(
                     "Widgets detected inside Layout with allow_drag=True. Click-based widgets (e.g. dropdowns, buttons) may not work. "
                     + "Use plt.layout(...).control(allow_drag=False) to fix this.",

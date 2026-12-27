@@ -51,23 +51,12 @@ class BaseLayout(BasePlot):
     def is_streaming(self):
         return any(lazyplot.is_streaming for lazyplot in self._plots)
 
-    def _start_streaming(self):
+    def _start_streaming(self) -> None:
         for lazyplot in self._plots:
-            plot = lazyplot._plot
-            if plot.is_streaming():
-                plot._start_streaming()
+            lazyplot._plot._start_streaming()
 
-    def _wait_for_streaming_ready(self):
-        for lazyplot in self._plots:
-            plot = lazyplot._plot
-            if plot.is_streaming():
-                plot._wait_for_streaming_ready()
-
-    async def _wait_for_streaming_ready_async(self):
-        for lazyplot in self._plots:
-            plot = lazyplot._plot
-            if plot.is_streaming():
-                await plot._wait_for_streaming_ready_async()
+    def _is_streaming_ready(self) -> bool:
+        return all(lazyplot._plot._is_streaming_ready() for lazyplot in self._plots)
 
     def _apply_linked_axes(self):
         """Apply layout-level linked_axes control to all child plots."""

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, TypeAlias
 # Guarding here (+ `from __future__ import annotations` in consumers) keeps the names
 # available to type-checkers/IDEs while never importing the optional libs at runtime.
 if TYPE_CHECKING:
+    import narwhals as nw
     from altair import Chart as AltairChart
     from anywidget import AnyWidget
     from bokeh.plotting._figure import figure as BokehFigure
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from panel.io.threads import StoppableThread
     from panel.layout import Panel
     from panel.widgets import Widget
+    from pfund_blocks.typing import ProductName, ResolutionRepr
     from plotly.graph_objects import Figure as PlotlyFigure
 
     RawFigure = BokehFigure | PlotlyFigure | AltairChart | MatplotlibFigure
@@ -27,3 +29,6 @@ if TYPE_CHECKING:
 
     Style: TypeAlias = dict[str, Any]
     Control: TypeAlias = dict[str, Any]
+
+    MessageKey: TypeAlias = tuple[ProductName, ResolutionRepr]
+    StreamingDfs: TypeAlias = dict[MessageKey, nw.DataFrame[Any]]
