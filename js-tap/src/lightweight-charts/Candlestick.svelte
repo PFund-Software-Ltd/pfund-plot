@@ -238,6 +238,14 @@
     };
   });
 
+  // Re-apply chart options (size, colors etc.) whenever they change.
+  // NOTE: must stay above the data effect below (effects run in order). Applying
+  // minBarSpacing makes lightweight-charts restore the current bar spacing, which
+  // cancels a fitContent() that hasn't been drawn yet.
+  $effect(() => {
+    chart?.applyOptions(chartOptions);
+  });
+
   // Push data whenever it changes, and re-frame to fit it. Re-fitting on every
   // update keeps the view in sync with the datetime-range slider: filtering to a
   // sub-range (either handle) always re-frames the chart to the selection,
@@ -250,11 +258,6 @@
     series.setData(data);
     tooltip = null; // any visible tooltip refers to the old bars; drop it
     if (data.length) chart?.timeScale().fitContent();
-  });
-
-  // Re-apply chart options (width/height) whenever they change.
-  $effect(() => {
-    chart?.applyOptions(chartOptions);
   });
 
   // Re-apply series options (pos/neg colors) whenever they change.
