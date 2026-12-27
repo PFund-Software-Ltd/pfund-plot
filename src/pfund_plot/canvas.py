@@ -155,10 +155,6 @@ class SvelteCanvas(BaseCanvas):
         self.anywidget = widget = cast(
             "AnyWidget", plot._plot_func(df, plot._style, plot._control)
         )
-        if plot._is_using_marimo_svelte_combo():
-            from pfund_plot.utils.marimo import connect_anywidget_to_marimo
-
-            connect_anywidget_to_marimo(widget)
         return pn.pane.IPyWidget(widget)
 
     def update(self, df: nw.DataFrame[Any]) -> None:

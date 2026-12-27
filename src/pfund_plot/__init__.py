@@ -74,14 +74,20 @@ if TYPE_CHECKING:
 import importlib.util
 
 import panel as pn
+from pfund_kit.utils import get_notebook_type
 
 from pfund_plot.config import configure, get_config
+from pfund_plot.enums import NotebookType
 from pfund_plot.utils.design import use_material_ui_design
 
 _panel_extensions = ["plotly", "vega"]
 if importlib.util.find_spec("ipywidgets_bokeh") is not None:
     _panel_extensions.append("ipywidgets")
 pn.extension(*_panel_extensions)
+if "ipywidgets" in _panel_extensions and get_notebook_type() == NotebookType.marimo:
+    from pfund_plot.utils.marimo import restore_marimo_widget_hook
+
+    restore_marimo_widget_hook()
 use_material_ui_design()
 # NOTE: this MUST be True, otherwise, some widgets won't work properly, e.g. candlestick widgets, slider and input will both trigger each other due to panel's async update, which leads to infinite loop.
 pn.config.throttled = (
