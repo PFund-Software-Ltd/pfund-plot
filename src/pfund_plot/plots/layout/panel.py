@@ -6,11 +6,14 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from pfund_plot.plots.lazy import LazyPlot
 
+import math
+
 import panel as pn
 from panel.layout.gridstack import GridStack
 
 __all__ = ["control", "plot", "style"]
 DEFAULT_NUM_COLS = 3
+MIN_ROW_HEIGHT = 540  # in px, fits a plot with the default height and its widgets
 
 
 def style():
@@ -44,7 +47,10 @@ def plot(
     else:
         num_plots = len(plots)
         num_cols = control["num_cols"]
-        # num_rows = math.ceil(num_plots / num_cols)
+        num_rows = math.ceil(num_plots / num_cols)
+        # GridStack divides its height by the number of rows, so it needs to be tall enough to not cut off the plots.
+        # NOTE: gstack.min_height doesn't work, it is overridden by FIT_CONTENT_STYLESHEET
+        gstack.styles = {"height": f"max(100%, {num_rows * MIN_ROW_HEIGHT}px)"}
         for i in range(num_plots):
             gstack[i // num_cols, i % num_cols] = plots[i].component
     return gstack
