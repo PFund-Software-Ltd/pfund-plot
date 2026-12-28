@@ -27,8 +27,7 @@ project:
   - graphs
   - plots
   thumbnail: ../static/thumbnail.png
-  toc:
-  - file: index.md
+  toc: []
 site:
   template: book-theme
   # options:
