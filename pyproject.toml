@@ -1,7 +1,7 @@
 [project]
 name = "pfund-plot"
 version = "0.0.5"
-description = "Meta-plotting library for financial charts with multiple backends"
+description = "Meta-plotting library for financial charts"
 license = "Apache-2.0"
 authors = [
     {name = "Stephen Yau", email = "softwareentrepreneer+pfund-plot@gmail.com"}

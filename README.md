@@ -1,4 +1,4 @@
-# `pfund-plot`: Meta-plotting library for financial charts with multiple backends
+# `pfund-plot`: Meta-plotting library for financial charts
 
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?logo=discord&logoColor=white)](https://discord.gg/vqpS94tpdp)
 [![X](https://img.shields.io/twitter/follow/pfund_ai?style=social)](https://x.com/intent/follow?screen_name=pfund_ai)

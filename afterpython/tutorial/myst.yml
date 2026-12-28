@@ -17,7 +17,7 @@ project:
     url: 'https://pfund.ai'
   copyright: © PFund.ai 2026. All rights reserved.
   title: Tutorial
-  description: Meta-plotting library for financial charts with multiple backends
+  description: Meta-plotting library for financial charts
   keywords:
   - financial data
   - plotting
