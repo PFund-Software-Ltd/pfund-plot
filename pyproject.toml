@@ -24,7 +24,7 @@ classifiers = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "pfund-kit>=0.1.27",
+    "pfund-kit>=0.1.28",
     "panel>=1.12.0",
     "hvplot>=0.13.0",
     "anywidget>=0.11.0 ; sys_platform != 'emscripten'",

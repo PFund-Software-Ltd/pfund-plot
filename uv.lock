@@ -2180,7 +2180,7 @@ wheels = [
 
 [[package]]
 name = "pfund-kit"
-version = "0.1.27"
+version = "0.1.28"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -2195,9 +2195,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "trogon", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e7/3f/9943e3130796610b96b07d29de97fee48ff14713fb703eba3d8139eef735/pfund_kit-0.1.27.tar.gz", hash = "sha256:04b64b17e1f96aad1588564c60b4e0678b8e942f972e6371d13ff7a284a33cd6", size = 57464, upload-time = "2026-12-17T18:49:48.691Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/0d/5021eaa356b1ca7a6f08960308a2359d165217839f397f50a6b1b6b1a41e/pfund_kit-0.1.28.tar.gz", hash = "sha256:877aea839a582a8e1ec2d50f38274982fb0db1f0022aa34f64af3287f3605bd0", size = 57579, upload-time = "2026-12-28T10:44:55.629Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/75/12/1286b24205db88202e663e81443993284f835fd604109afb8ea5c37cc223/pfund_kit-0.1.27-py3-none-any.whl", hash = "sha256:4dd61b6fece631ea86ee0add1d4bf500bfef7a6f7618c5c593293da18b85083a", size = 72600, upload-time = "2026-12-17T18:49:47.738Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/fa/e6ed8027976c312bff75d4f7ed5cd880b21188ab9cdac936dd658d349f68/pfund_kit-0.1.28-py3-none-any.whl", hash = "sha256:9ffc92c0009038d4ee3dfaf1b2a0b058089acd403b057cde2ff382dff8ee55b3", size = 72735, upload-time = "2026-12-28T10:44:54.668Z" },
 ]
 
 [[package]]
@@ -2245,7 +2245,7 @@ requires-dist = [
     { name = "marimo", extras = ["recommended", "lsp"], marker = "extra == 'marimo'", specifier = ">=0.26.1" },
     { name = "matplotlib", marker = "extra == 'matplotlib'", specifier = ">=3.11.2" },
     { name = "panel", specifier = ">=1.12.0" },
-    { name = "pfund-kit", specifier = ">=0.1.27" },
+    { name = "pfund-kit", specifier = ">=0.1.28" },
     { name = "plotly", marker = "extra == 'plotly'", specifier = ">=7.3.0" },
     { name = "pywebview", marker = "sys_platform != 'emscripten'", specifier = ">=6.2.1" },
     { name = "vegafusion", marker = "extra == 'altair'", specifier = ">=2.0.3" },
