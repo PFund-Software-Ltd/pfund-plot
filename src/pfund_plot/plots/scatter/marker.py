@@ -18,6 +18,12 @@ from pfund_plot.plots.scatter import Scatter
 __all__ = ["Marker"]
 
 
+class MarkerStyle:
+    from pfund_plot.plots.scatter.marker_bokeh import style as bokeh_style
+
+    bokeh = bokeh_style
+
+
 class Marker(Scatter):
     """Marker plot that colors points by signal direction.
 
@@ -47,6 +53,7 @@ class Marker(Scatter):
     _style: Style | None = None
     _control: Control | None = None
     _backend: PlottingBackend | None = None
+    style = MarkerStyle
 
     def __init__(
         self,

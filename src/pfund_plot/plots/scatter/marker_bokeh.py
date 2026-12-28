@@ -9,9 +9,12 @@ if TYPE_CHECKING:
 import narwhals as nw
 
 from pfund_plot.enums import PlottingBackend
-from pfund_plot.plots.scatter.bokeh import plot as scatter_plot
+from pfund_plot.plots.scatter.bokeh import (
+    plot as scatter_plot,
+    style as scatter_style,
+)
 
-__all__ = ["plot"]
+__all__ = ["plot", "style"]
 
 
 # Bokeh's scatter markers can't be shifted by a number of pixels but text can, so draw the markers as text
@@ -32,6 +35,11 @@ X_PADDING = 0.1  # same as holoviews' default
 FRAME_HEIGHT = (
     115  # px, roughly what the title, axis and axis label take from the figure
 )
+
+
+def style(title: str = "Marker", **kwargs: Any) -> dict[str, Any]:
+    """Same as the style of plt.scatter, except for the default title."""
+    return scatter_style(title=title, **kwargs)
 
 
 def _get_y_padding(height: int, pixels: float) -> float:
