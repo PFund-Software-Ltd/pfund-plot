@@ -2202,7 +2202,7 @@ wheels = [
 
 [[package]]
 name = "pfund-plot"
-version = "0.0.6"
+version = "0.0.7"
 source = { editable = "." }
 dependencies = [
     { name = "anywidget", marker = "sys_platform != 'emscripten'" },

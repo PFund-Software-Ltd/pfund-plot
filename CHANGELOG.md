@@ -1,3 +1,21 @@
+## [0.0.7](https://github.com/PFund-Software-Ltd/pfund-plot/compare/v0.0.6...v0.0.7) - 2026-12-28
+
+### 🐛 Bug Fixes
+
+- Keep the theme, design and extensions on every page of plt serve
+- Title plt.marker "Marker" instead of "Scatter"
+- Stop cutting off the price axis of the svelte candlestick
+
+### 📚 Documentation
+
+- Update website notebook to pfund-plot 0.0.6 and latest dependencies
+- Write the documentation
+- Remove the placeholder pages added by the dev server
+
+### 💼 Other
+
+- *(bump)* Pfund-kit 0.1.28
+
 ## [0.0.6](https://github.com/PFund-Software-Ltd/pfund-plot/compare/v0.0.5...v0.0.6) - 2026-12-28
 
 ### 🚀 Features
