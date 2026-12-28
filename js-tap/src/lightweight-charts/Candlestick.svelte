@@ -273,8 +273,7 @@
   browser, desktop. Empty string ⇒ the element is omitted entirely.
 -->
 <div
-  class="candlestick"
-  class:dark
+  class={["candlestick", { dark }]}
   style:background-color={bgColor}
   style:color={colors.text}
 >
@@ -290,8 +289,7 @@
           <!-- Flip the tooltip to the left of the cursor past the chart midpoint
                so it never spills off the right edge. -->
           <div
-            class="tooltip"
-            class:flip={tooltip.x > width / 2}
+            class={["tooltip", { flip: tooltip.x > width / 2 }]}
             style="left: {tooltip.x}px; top: {tooltip.y}px;"
           >
             <div><span>O</span>{tooltip.open}</div>
