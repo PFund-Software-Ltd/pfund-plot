@@ -34,10 +34,9 @@ We created a high-level financial visualization layer that combines the best fea
 ## Core Features
 - [x] Multi-Display Mode: support displaying plots in a *marimo notebook*, *browser* and *desktop window*
 - [x] Intuitive & Chainable API: `plt.ohlc(df).style(...).control(...).mode(...).show()`
+- [x] JavaScript Charts: use charts from the JavaScript world, e.g. TradingView's, [without leaving Python](#tapping-into-the-javascript-world)
+- [x] Combine multiple plots into a layout quickly, including figures from *Plotly*, *Altair*, *Matplotlib*, *Bokeh* and *HoloViews*
 - [x] Streaming Plots: support streaming data in real-time
-- [x] DataFrame Agnostic: support pandas, polars, and dask
-- [x] Financial Plots: plot financial data by just one function call
-- [x] Combine multiple plots into a layout quickly for visualization
 
 
 ## Installation

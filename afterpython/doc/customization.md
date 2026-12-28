@@ -3,8 +3,9 @@
 | To change | Use |
 | --- | --- |
 | colors, titles, size | [`.style()`](#style) |
-| amount of data shown, widgets, tooltip | [`.control()`](#control) |
-| the charting library that draws the plot | [`.backend()`](quickstart.md#backend) |
+| built-in widgets, tooltip | [`.control()`](#control) |
+| more widgets, e.g. a dropdown | [Widgets](widgets.md) |
+| the charting library that draws the plot | [`.backend()`](backend.md) |
 | the same settings for every plot | [`plt.ohlc.set_style()`](#set-defaults) etc. |
 | dark theme, look of the widgets | [`plt.configure()`](config.md#change-config) |
 | anything not covered above | [Advanced Customization](#advanced-customization) |
@@ -55,24 +56,50 @@ plt.line(df, x="date", y="close").get_style()
 (control)=
 ## Control
 
-`.control()` changes how a plot behaves:
+Each plot can come with built-in widgets to explore its data. `.control()` sets the options of these widgets, and other options that control the plot, e.g. what its tooltip shows.
+
+### Built-in Widgets
+
+Which widgets a plot has depends on the plot. The most common one is the date range slider, which chooses the period to show:
 
 ```python
-# start with the last 10 candles, the slider reveals the rest
+# start with the last 10 candles, move the slider to see the rest
 plt.ohlc(df).control(num_data=10)
+```
 
-# no slider, only the chart
+| Option | Description | Default |
+| --- | --- | --- |
+| `widgets` | show the built-in widgets | `True` |
+| `num_data` | date range slider: number of most recent data points shown at first | `150` for `plt.ohlc`, all for other plots |
+| `slider_step` | date range slider: how far it moves in one step, in milliseconds | 5 data points |
+
+To remove all built-in widgets and only show the chart:
+
+```python
 plt.ohlc(df).control(widgets=False)
 ```
 
-| Option | Description |
-| --- | --- |
-| `num_data` | number of most recent data points shown at first |
-| `widgets` | show the widgets, e.g. the date range slider |
-| `slider_step` | step of the date range slider, in milliseconds |
-| `datetime_precision` | dates in the tooltip: `"d"` (days), `"s"` (seconds) or `"ms"` (milliseconds) |
+To get more widgets, e.g. a dropdown to choose the product, just pass a list, see [Widgets](widgets.md).
 
-`.get_control()` shows all of them. The ones for live data are in [Streaming](streaming.md#options).
+### Other Options
+
+```python
+# show only the day in the tooltip, not the time
+plt.ohlc(df).control(datetime_precision="d")
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `datetime_precision` | dates in the tooltip: `"d"` (days), `"s"` (seconds) or `"ms"` (milliseconds) | `"s"` |
+| `linked_axes` | zooming one plot also zooms the plots shown with it | `True` |
+
+The options for live data, e.g. how often the chart is redrawn, are in [Streaming](streaming.md#options).
+
+Not every plot has every option, `.get_control()` shows the ones it has and their current values:
+
+```python
+plt.line(df, x="date", y="close").get_control()
+```
 
 ---
 
@@ -102,7 +129,7 @@ plt.ohlc.set_control()
 (advanced-customization)=
 ## Advanced Customization
 
-If there is no option for what you need, change the figure itself. This only works with the `bokeh` backend.
+If there is no option for what you need, change the figure itself. HoloViews options and the Bokeh figure only work with the `bokeh` backend.
 
 ### HoloViews Options
 
@@ -111,6 +138,22 @@ The plots are made with [HoloViews](https://holoviews.org). `.opts()` passes [an
 ```python
 plt.ohlc(df).opts(fontsize={"title": "20pt"}, yaxis="right")
 ```
+
+For example, to rotate the dates of a line chart and make the line dashed:
+
+```python
+plt.line(df, x="date", y="close").opts(xrotation=45, line_dash="dashed")
+```
+
+To list all the options, show a plot first (this loads them), then look up its HoloViews element, e.g. `Curve` for `plt.line` and `Overlay` for `plt.ohlc`:
+
+```python
+import holoviews as hv
+
+help(hv.opts.Curve)
+```
+
+If you misspell an option, the error suggests similar ones.
 
 ### Bokeh Figure
 
@@ -131,3 +174,16 @@ plt.bokeh(fig)
 :alt: candlestick chart with a horizontal line at the highest price
 :width: 600px
 ```
+
+### CSS
+
+To style the area around the chart, set CSS on the plot's [`.component`](concepts.md), which holds the chart and its widgets:
+
+```python
+plot = plt.ohlc(df)
+plot.component.styles = {"background": "lightgray", "border-radius": "8px"}
+
+plot
+```
+
+This doesn't change the chart itself, use `.style(bg_color=...)` for its background.

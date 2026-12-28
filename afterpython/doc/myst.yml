@@ -31,9 +31,12 @@ project:
     - file: overview.md
     - file: installation.md
     - file: quickstart.md
+    - file: concepts.md
+    - file: display.md
+    - file: backend.md
+    - file: widgets.md
     - file: overlay.md
     - file: layout.md
-    - file: display.md
     - file: interoperability.md
     - file: streaming.md
     - file: gallery.md

@@ -50,25 +50,28 @@ plt.ohlc(df)
 :width: 600px
 ```
 
-(backend)=
-### Backend
-
-The backend is the library that draws the plot. All plots use `bokeh`, and `plt.ohlc` can also use `svelte`, which looks like TradingView:
-
-```python
-plt.ohlc(df).backend("svelte")
+```{tip}
+`plt.ohlc` can also look like TradingView, see [Backend](backend.md).
 ```
 
-```{image} ../static/candlestick_svelte.png
-:alt: candlestick chart with the svelte backend
+---
+
+## Dark Theme
+
+Set the theme once, before plotting:
+
+```python
+plt.configure(theme="dark")
+
+plt.ohlc(df)
+```
+
+```{image} ../static/candlestick_dark.png
+:alt: candlestick chart with the dark theme
 :width: 600px
 ```
 
-When [customizing](customization.md) the plot, call `.backend()` first, since it resets the style and control:
-
-```python
-plt.ohlc(df).backend("svelte").style(title="BTC_USDT_PERP")
-```
+Pass `persist=True` to keep it for future sessions, see [Configuration](config.md#change-config).
 
 ---
 

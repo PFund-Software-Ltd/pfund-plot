@@ -24,6 +24,30 @@ A Python script is recommended over a notebook.
 
 ---
 
+## Several Plots, One Feed
+
+Pass the same feed to several plots, and combine them with `plt.layout` or `plt.tabs`. The data is streamed only once, and all plots get it:
+
+```python
+candlestick = plt.ohlc(feed)
+line = plt.line(feed, x="date", y="close")
+volume = plt.bar(feed, x="date", y="volume")
+
+plt.layout(candlestick, line, volume).show()
+```
+
+An [overlay](overlay.md) (`*`) works too, but each plot in it streams the data on its own:
+
+```python
+(plt.ohlc(feed) * plt.line(feed, x="date", y="close")).show()
+```
+
+```{note}
+`+` and `|` don't work with live data, use `plt.layout` instead.
+```
+
+---
+
 ## Options
 
 ```python

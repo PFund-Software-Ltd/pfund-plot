@@ -1,9 +1,9 @@
 # Interoperability
 
-Already have a favorite plotting library? Keep using it. Create the figure as usual, wrap it with `pfund-plot`, and it can do what `pfund-plot`'s own plots can:
+Already have a favorite plotting library? Keep using it. Create the figure as usual, then:
 
-- be arranged with other plots in rows, columns, tabs and layouts, see [Layout](layout.md)
-- be shown in a notebook, the browser or a desktop window, see [Display Modes](display.md)
+- to put it next to other plots, use it as it is: `plt.ohlc(df) + fig`, see [Layout](layout.md#mix-libraries)
+- to show it in the browser or a desktop window, or to choose its position in `plt.layout`, wrap it with `pfund-plot`
 
 ```python
 import pfund_plot as plt
@@ -22,41 +22,33 @@ import pfund_plot as plt
 
 ---
 
-## Mix with Other Plots
+## Show It Anywhere
 
-A Plotly figure next to a candlestick:
+A wrapped figure has the same [display modes](display.md) as other plots:
 
 ```python
 import plotly.express as px
 
 plotly_fig = px.line(df, x="date", y="close", height=400)
 
-plt.ohlc(df) + plt.plotly(plotly_fig, sizing_mode="stretch_width")
-```
-
-```{image} ../static/interoperability.png
-:alt: candlestick chart next to a plotly chart
-:width: 700px
-```
-
-The other ways to combine plots work the same:
-
-```python
-candlestick = plt.ohlc(df)
-line = plt.plotly(plotly_fig)
-
-candlestick | line  # one above the other
-plt.tabs(candlestick, line)  # in tabs
-plt.layout(candlestick[0:2, 0:6], line[0:2, 6:12])  # in a layout
+plt.plotly(plotly_fig).mode("browser").show()
+plt.plotly(plotly_fig).mode("desktop").show()
 ```
 
 ---
 
-## Show It Anywhere
+(panel-app)=
+## Use in a Panel App
+
+`.component` gives you the plot with its widgets as a [Panel](https://panel.holoviz.org) object, to put in your own Panel app. Figures from other libraries go in as they are:
 
 ```python
-plt.plotly(plotly_fig).mode("browser").show()
-plt.plotly(plotly_fig).mode("desktop").show()
+import panel as pn
+
+pn.Column(
+    "# My Dashboard",
+    pn.Row(plt.ohlc(df).component, plotly_fig),
+)
 ```
 
 ---
@@ -138,10 +130,8 @@ plt.holoviews(hv_fig)
 :width: 600px
 ```
 
----
-
-## Good to Know
-
+```{tip} Good to Know
 - The figure is shown as it is: `.style()` and `.control()` have no effect, style it with its own library.
 - Wrapped figures can't be used in an [overlay](overlay.md) (`*`).
 - Extra arguments are passed to the [Panel pane](https://panel.holoviz.org/reference/index.html#panes) showing the figure, e.g. `width`, `height` and `sizing_mode`.
+```

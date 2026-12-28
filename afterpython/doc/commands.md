@@ -43,6 +43,10 @@ plt.line(df, x="date", y="price").servable()
 plt serve app.py --show --dev
 ```
 
+```{tip}
+Install `watchfiles` for a better `--dev` experience: `pip install watchfiles`. Panel uses it to detect file changes, and shows a warning without it.
+```
+
 ---
 
 (plt-config)=

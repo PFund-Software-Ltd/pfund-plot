@@ -6,12 +6,11 @@
 ---
 
 ## Why use `pfund-plot`
-- Multi-Display Mode: support displaying plots in a *Jupyter notebook*, *Marimo notebook*, *browser* and *desktop window*
+- Multi-Display Mode: support displaying plots in a *marimo notebook*, *browser* and *desktop window*
 - Intuitive & Chainable API: `plt.ohlc(df).style(...).control(...).mode(...).show()`
+- JavaScript Charts: use charts from the JavaScript world, e.g. TradingView's, [without leaving Python](backend.md#javascript-world)
+- Combine multiple plots into a layout quickly, including figures from *Plotly*, *Altair*, *Matplotlib*, *Bokeh* and *HoloViews*
 - Streaming Plots: support streaming data in real-time
-- DataFrame Agnostic: support pandas, polars, and dask
-- Financial Plots: plot financial data by just one function call
-- Combine multiple plots into a layout quickly for visualization
 
 ---
 

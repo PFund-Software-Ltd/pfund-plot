@@ -7,6 +7,8 @@
 | [Tabs](#tabs) | `plt.tabs(plot1, plot2)` |
 | [Layout](#plt-layout) | `plt.layout(plot1, plot2)` |
 
+All of them also accept [figures from other libraries](#mix-libraries), e.g. Plotly and Matplotlib.
+
 To draw plots on top of each other in the same chart, see [Overlay](overlay.md).
 
 `df` below is the dataframe from the [quickstart](quickstart.md).
@@ -106,6 +108,15 @@ plt.layout(
 :width: 700px
 ```
 
+Tabs can go inside a layout:
+
+```python
+plt.layout(
+    plt.tabs(candlestick, line),
+    volume,
+)
+```
+
 Change it with `.control()`:
 
 | Option | Description | Default |
@@ -117,9 +128,48 @@ Change it with `.control()`:
 
 ---
 
-## Good to Know
+(mix-libraries)=
+## Mix Libraries
 
+Figures from Plotly, Altair, Matplotlib, Bokeh and HoloViews can be used directly, no conversion needed:
+
+```python
+import plotly.express as px
+
+plotly_fig = px.line(df, x="date", y="close", height=400)
+
+candlestick + plotly_fig
+```
+
+```{image} ../static/interoperability.png
+:alt: candlestick chart next to a plotly chart
+:width: 700px
+```
+
+It works the same everywhere:
+
+```python
+candlestick | plotly_fig
+plt.tabs(candlestick, plotly_fig)
+plt.layout(candlestick, plotly_fig)
+```
+
+Text works too, and is shown as Markdown:
+
+```python
+"# BTC_USDT_PERP" | candlestick
+```
+
+Wrap the figure, e.g. `plt.plotly(plotly_fig)`, when you need to:
+
+- choose its position in `plt.layout`: `plt.plotly(plotly_fig)[0, 0:6]`
+- change its size: `plt.plotly(plotly_fig, sizing_mode="stretch_width")`
+- put an Altair chart first: `plt.altair(altair_fig) + candlestick`
+
+See [Interoperability](interoperability.md) for the wrapper of each library.
+
+```{tip} Good to Know
 - Give a position to all plots in `plt.layout`, or to none.
 - If dropdowns or buttons don't react in `plt.layout`, use `.control(allow_drag=False)`.
 - When mixing streaming and non-streaming plots, use `.control(linked_axes=False)`, otherwise the non-streaming ones may look empty.
-- Figures from other libraries work too, see [Interoperability](interoperability.md).
+```

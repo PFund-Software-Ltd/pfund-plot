@@ -94,9 +94,26 @@ plt.ohlc(df) * plt.label(
 
 ---
 
-## Good to Know
+## Two Y-Axes
 
+Prices and volumes have very different scales. Use `.opts(multi_y=True)` on the overlay to give each plot its own y-axis:
+
+```python
+volume = plt.bar(df, x="date", y="volume")
+price = plt.line(df, x="date", y="close").style(color="orange")
+
+(volume * price).opts(multi_y=True)
+```
+
+```{warning}
+Don't use `multi_y` with `plt.ohlc`: the candles' bodies and wicks get separate y-axes, so they no longer line up. Put the volume [below the candlestick](layout.md#column) instead.
+```
+
+See [HoloViews Options](customization.md#advanced-customization) for more about `.opts()`.
+
+```{tip} Good to Know
 - All plots must use the same backend and mode. The `svelte` backend doesn't support overlays.
 - The date range slider controls all the plots together.
 - Streaming and non-streaming plots can't be mixed.
 - Combine plots before showing them, a plot that is already rendered can't be used in an overlay.
+```

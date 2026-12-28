@@ -24,6 +24,15 @@ The plot is shown when it is the last line of a cell:
 plt.ohlc(df)
 ```
 
+```{warning} Using a marimo notebook in VS Code?
+:class: dropdown
+Interactive plots don't work in VS Code's notebooks (marimo or Jupyter), e.g. moving the date range slider doesn't update the chart. Open the notebook in the browser instead, e.g. with `marimo edit`.
+```
+
+```{tip}
+Plots with live data need `await plt.ohlc(feed).show_async()` in a notebook, see [Streaming](streaming.md).
+```
+
 ---
 
 ## Browser
@@ -33,6 +42,15 @@ plt.ohlc(df).mode("browser").show()
 ```
 
 In a Python script, `.show()` keeps running until you stop it with `Ctrl+C`.
+
+In a notebook, it runs in the background until the notebook is closed. To stop it earlier, keep the returned thread and stop it yourself:
+
+```python
+thread = plt.ohlc(df).mode("browser").show()
+
+# when you are done with the plot, e.g. in another cell
+thread.stop()
+```
 
 ---
 
