@@ -3,16 +3,16 @@
 # /// script
 # dependencies = [
 #     "marimo",
-#     "pfund-plot==0.0.5",
-#     "bokeh-sampledata==2025.0",
-#     "altair==6.0.0",
+#     "pfund-plot==0.0.6",
+#     "bokeh-sampledata==2026.3",
+#     "altair==6.4.0",
 # ]
-# requires-python = ">=3.11"
+# requires-python = ">=3.13"
 # ///
 
 import marimo
 
-__generated_with = "0.23.9"
+__generated_with = "0.26.1"
 app = marimo.App(width="medium")
 
 
@@ -24,34 +24,28 @@ async def _():
         import micropip
 
         # Drop the outdated bundled wheels.
-        try:
-            micropip.uninstall("bokeh")
-        except Exception:
-            pass
-        try:
-            micropip.uninstall("typing-extensions")
-        except Exception:
-            pass
-        try:
-            micropip.uninstall("altair")
-        except Exception:
-            pass
+        for package in ("bokeh", "typing-extensions", "altair", "traitlets"):
+            try:
+                micropip.uninstall(package)
+            except Exception:
+                pass
 
         # Reinstall satisfying versions from PyPI.
-        await micropip.install("bokeh==3.9.0")
-        await micropip.install("typing-extensions==4.14.0")
-        await micropip.install("altair==6.0.0")
+        await micropip.install("bokeh==3.10.2")
+        await micropip.install("typing-extensions==4.16.0")
+        await micropip.install("altair==6.4.0")
+        await micropip.install("traitlets==5.16.1")
 
         # bokeh.sampledata imports bokeh_sampledata internally, so marimo's
         # import scanner never sees it and the header entry isn't pulled on
         # WASM — install it explicitly too.
-        await micropip.install("bokeh-sampledata==2025.0")
+        await micropip.install("bokeh-sampledata==2026.3")
 
-        await micropip.install("pfund-plot==0.0.5")
-        await micropip.install("pyarrow==18.1.0")
-        await micropip.install("polars==1.24.0")
-        await micropip.install("traitlets==5.14.3")
-        await micropip.install("anywidget==0.10.0")
+        await micropip.install("pfund-plot==0.0.6")
+        await micropip.install("anywidget==0.11.0")
+        # compiled packages: the versions bundled with Pyodide, newer ones have no WASM wheels
+        await micropip.install("pyarrow==22.0.0")
+        await micropip.install("polars==1.33.1")
     pfund_plot_ready = True
     return
 
@@ -186,7 +180,8 @@ def _(mo):
 
 @app.cell
 def _(alt, df, plt):
-    altair_mix = plt.ohlc(df) + plt.altair(
+    # linked_axes=False: don't follow the date range of the other plots in the tabs below
+    altair_mix = plt.ohlc(df).control(linked_axes=False) + plt.altair(
         alt.Chart(df)
         .mark_area()
         .encode(x="date:T", y="volume:Q")
