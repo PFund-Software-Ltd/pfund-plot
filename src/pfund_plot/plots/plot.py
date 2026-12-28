@@ -64,7 +64,9 @@ class BasePlot:
 
     def __new__(cls, *args: Any, **kwargs: Any) -> LazyPlot:
         from pfund_plot.plots.lazy import LazyPlot
+        from pfund_plot.utils.setup import setup_page
 
+        setup_page()
         instance: BasePlot = object.__new__(cls)
         # manually call __init__ to initialize the instance
         instance.__init__(*args, **kwargs)

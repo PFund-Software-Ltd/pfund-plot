@@ -20,9 +20,7 @@ _config: PFundPlotConfig | None = None
 
 
 def get_config() -> PFundPlotConfig:
-    """Lazy singleton - only creates config when first called.
-    Also loads the .env file.
-    """
+    """Lazy singleton - only creates config when first called."""
     global _config
     if _config is None:
         _config = PFundPlotConfig()
@@ -30,20 +28,28 @@ def get_config() -> PFundPlotConfig:
 
 
 def configure(
-    data_path: str | None = None,
-    cache_path: str | None = None,
+    data_path: str | Path | None = None,
+    log_path: str | Path | None = None,
+    cache_path: str | Path | None = None,
     disable_widgets: bool | None = None,
     theme: PanelTheme | str | None = None,
     design: PanelDesign | str | None = None,
     persist: bool = False,
-):
+) -> PFundPlotConfig:
     """Configures the global config object.
     It will override the existing config values from the existing config file or the default values.
     Args:
+        data_path: Path to the data directory.
+        log_path: Path to the log directory.
+        cache_path: Path to the cache directory.
+        disable_widgets: Whether to hide the widgets in all plots. default is False.
         theme: the theme to use for the panel, equivalent to pn.config.theme. default is 'default'.
         design: the design to use for the panel, equivalent to pn.config.design. default is 'material-ui'.
-        write: If True, the config will be saved to the config file.
+        persist: If True, the config will be saved to the config file.
     """
+    from pfund_plot.utils.setup import setup_page
+
+    setup_page()
     config = get_config()
     config_dict = config.to_dict()
 
@@ -77,9 +83,6 @@ class PFundPlotConfig(Configuration):
     DEFAULT_FILES: ClassVar[dict[str, bool]] = {}
 
     def __init__(self):
-        from pfund_kit.utils import load_env_file
-
-        _ = load_env_file(verbose=False, override=False)
         super().__init__(project_name=project_name, source_file=__file__)
 
     def _initialize_from_data(self):
@@ -88,13 +91,16 @@ class PFundPlotConfig(Configuration):
         self.disable_widgets: bool = self._data.get("disable_widgets", False)
         self.theme = self._data.get("theme", PanelTheme.default)
         self.design = self._data.get("design", PanelDesign.material_ui)
+        self.apply_to_panel()
+
+    def apply_to_panel(self) -> None:
+        """Apply the theme and design to Panel, for the current page only if there is one."""
         # NOTE: the config is created lazily, i.e. possibly after the user has called e.g.
         # pn.extension(theme="dark"). The config file always has a theme and a design, so
         # don't apply Panel's defaults, they would reset what the user has set.
         if self.theme != PanelTheme.default:
             pn.extension(theme=self.theme)
-        # Files created when "native" was the default still have it, so it is treated as not set.
-        if self.design not in (PanelDesign.native, PanelDesign.material_ui):
+        if self.design != PanelDesign.material_ui:
             pn.extension(design=self.design)
 
     def to_dict(self) -> dict[str, Any]:
