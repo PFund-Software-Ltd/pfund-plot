@@ -74,6 +74,11 @@
   const dark = $derived(isDark(bgColor));
   const colors = $derived(dark ? DARK : LIGHT);
 
+  // `width` is the width of the whole component, so the chart gets what the y-axis
+  // label leaves. Otherwise the price axis is pushed out of the host's box and cut off.
+  let ylabelWidth = $state(0);
+  const chartWidth = $derived(width - (ylabel ? ylabelWidth : 0));
+
   let chartContainer: HTMLDivElement;
   let chart: IChartApi | undefined;
   let series: ISeriesApi<"Candlestick"> | undefined;
@@ -156,11 +161,11 @@
     };
   }
 
-  // Single source of truth for chart-level options. Recomputes when width/height
+  // Single source of truth for chart-level options. Recomputes when chartWidth/height
   // change; the static layout stays put. Used both to create the chart and to
   // re-apply on resize, so width/height live in exactly one place.
   const chartOptions = $derived<DeepPartial<ChartOptions>>({
-    width,
+    width: chartWidth,
     height,
     layout: {
       textColor: colors.text,
@@ -260,6 +265,13 @@
     if (data.length) chart?.timeScale().fitContent();
   });
 
+  // Re-frame when the width changes, e.g. once the y-axis label has been measured:
+  // resizing keeps the bar spacing, which would leave some bars out of view.
+  $effect(() => {
+    void chartWidth;
+    if (untrack(() => data.length)) chart?.timeScale().fitContent();
+  });
+
   // Re-apply series options (pos/neg colors) whenever they change.
   $effect(() => {
     series?.applyOptions(seriesOptions);
@@ -279,7 +291,9 @@
 >
   {#if title}<div class="title">{title}</div>{/if}
   <div class="plot-row">
-    {#if ylabel}<div class="ylabel">{ylabel}</div>{/if}
+    {#if ylabel}
+      <div class="ylabel" bind:offsetWidth={ylabelWidth}>{ylabel}</div>
+    {/if}
     <div class="plot-col">
       <!-- position:relative anchor so the absolutely-positioned tooltip tracks
            the crosshair within the chart canvas. -->
@@ -289,7 +303,7 @@
           <!-- Flip the tooltip to the left of the cursor past the chart midpoint
                so it never spills off the right edge. -->
           <div
-            class={["tooltip", { flip: tooltip.x > width / 2 }]}
+            class={["tooltip", { flip: tooltip.x > chartWidth / 2 }]}
             style="left: {tooltip.x}px; top: {tooltip.y}px;"
           >
             <div><span>O</span>{tooltip.open}</div>
@@ -331,7 +345,9 @@
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     text-align: center;
-    margin-right: 4px;
+    /* the gap to the chart: on the left because of the rotation, and a padding
+       rather than a margin so that offsetWidth includes it */
+    padding-left: 4px;
     font-style: italic;
   }
   .xlabel {
