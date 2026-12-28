@@ -208,3 +208,6 @@ afterpython/_website.backup/
 
 # zed settings
 **/.zed/
+
+# AfterPython website rules
+**/__marimo__/

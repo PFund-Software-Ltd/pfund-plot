@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import MarkdownRenderer from '$components/MarkdownRenderer.svelte';
-	import Announcement from '$components/Announcement.svelte';
-	import StarIcon from '$components/StarIcon.svelte';
-	import { dev } from '$app/environment';
-	import { env } from '$env/dynamic/public';
-	import { resolve } from '$app/paths';
+	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
+	import Announcement from '#lib/components/Announcement.svelte';
+	import StarIcon from '#lib/components/StarIcon.svelte';
+	import { devContentUrl } from '#lib/utils/index.ts';
+	import { asset, resolve } from '$app/paths';
 
 	const { data }: PageProps = $props();
 
@@ -14,8 +13,8 @@
 		data.project_url?.find((url: string) => url.startsWith('repository,'))?.split(', ')[1]
 	);
 
-	// Page-specific title
-	const pageTitle = $derived(data.name ? `${data.name} - Home` : 'Home');
+	// [website].title in afterpython.toml, the strongest on-page SEO signal
+	const pageTitle = $derived(data.site_title || (data.name ? `${data.name} - Home` : 'Home'));
 </script>
 
 <svelte:head>
@@ -26,7 +25,7 @@
 		<meta property="og:title" content={pageTitle} />
 		<meta property="og:description" content={data.summary} />
 		<meta property="og:type" content="website" />
-		<meta property="og:image" content="/thumbnail.png" />
+		<meta property="og:image" content={asset('thumbnail.png')} />
 		<!-- Twitter Card -->
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={pageTitle} />
@@ -52,14 +51,15 @@
 	</section>
 {:else}
 	<!-- Normal state: metadata loaded successfully -->
+	<!-- overflow-x-clip: the title letters slide in from 100px to the right; without it they widen the page mid-animation -->
 	<section
-		class="mt-[12vh] flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4 text-center"
+		class="mt-[8vh] flex min-h-[60vh] flex-col items-center justify-center gap-6 overflow-x-clip px-4 text-center sm:mt-[12vh]"
 	>
 		<h1
-			class="flex flex-wrap justify-center gap-x-2 text-6xl font-bold tracking-tight text-tx50 md:text-7xl"
+			class="flex max-w-full flex-wrap justify-center gap-x-2 text-4xl font-bold tracking-tight text-tx50 sm:text-6xl md:text-7xl"
 		>
 			{#each data.name.split(' ') as word, wordIndex}
-				<span class="inline-flex">
+				<span class="inline-flex max-w-full flex-wrap justify-center">
 					{#each word.split('') as char, charIndex}
 						<span
 							class="animate-slide-in inline-block opacity-0"
@@ -72,17 +72,17 @@
 				</span>
 			{/each}
 		</h1>
-		<p class="max-w-2xl text-xl text-tx300 md:text-2xl">
+		<p class="max-w-2xl text-lg text-tx300 sm:text-xl md:text-2xl">
 			{data.summary}
 		</p>
 
-		<div class="flex flex-wrap justify-center gap-4">
+		<div class="flex w-full max-w-xs flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:gap-4">
 			{#if repositoryUrl}
 				<a
 					href={repositoryUrl}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="group flex transform items-center gap-2 rounded-lg bg-yellow-400 px-6 py-3 font-semibold text-gray-900 shadow-lg transition-all duration-200 hover:scale-105 hover:bg-yellow-500 hover:shadow-xl dark:bg-yellow-400 dark:text-gray-900 dark:hover:bg-yellow-500"
+					class="group flex transform items-center justify-center gap-2 rounded-lg bg-yellow-400 px-6 py-3 font-semibold text-gray-900 shadow-lg transition-all duration-200 hover:scale-105 hover:bg-yellow-500 hover:shadow-xl dark:bg-yellow-400 dark:text-gray-900 dark:hover:bg-yellow-500"
 				>
 					<StarIcon size={20} filled={true} class="star-blink" />
 					Star on GitHub
@@ -90,9 +90,9 @@
 			{/if}
 			{#if data.contentTypes?.doc}
 				<a
-					href={dev ? env.PUBLIC_DOC_URL : resolve('/doc')}
+					href={devContentUrl('doc') || `${resolve('doc')}/`}
 					rel="external noopener noreferrer"
-					class="rounded-lg bg-pm500 px-6 py-3 font-medium text-white transition-colors hover:bg-pm600"
+					class="rounded-lg bg-pm500 px-6 py-3 text-center font-medium text-white transition-colors hover:bg-pm600"
 				>
 					Go to Documentation
 				</a>
@@ -101,14 +101,14 @@
 
 		{#if data.readme_py}
 			<iframe
-				src={resolve('/readme_py/readme_py.html')}
+				src={resolve('readme_py/readme_py.html')}
 				title="README"
 				loading="lazy"
-				class="h-[96vh] w-full max-w-7xl rounded-2xl border mb-28 border-bg300 bg-bg100 text-left shadow-lg"
+				class="mb-16 h-[80vh] w-full max-w-7xl rounded-2xl border border-bg300 bg-bg100 text-left shadow-lg sm:mb-28 md:h-[96vh]"
 			></iframe>
 		{:else if data.description}
 			<div
-				class="w-full max-w-4xl rounded-2xl border border-bg300 bg-bg100 px-6 py-8 text-left shadow-lg"
+				class="w-full max-w-4xl rounded-2xl border border-bg300 bg-bg100 px-4 py-6 text-left shadow-lg sm:px-6 sm:py-8"
 			>
 				<MarkdownRenderer content={data.description} />
 			</div>

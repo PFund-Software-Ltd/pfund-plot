@@ -10,6 +10,7 @@ src = ["..", "../src"]
 
 line-length = 88
 target-version = "py313"
+# content notebooks (marimo examples etc.) are demos, not package code
 extend-exclude = ["../afterpython"]
 
 [lint]

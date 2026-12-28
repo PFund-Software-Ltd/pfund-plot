@@ -1,7 +1,7 @@
 # See docs at: https://mystmd.org/guide/frontmatter
 version: 1
 project:
-  id: ad4d3472-7477-4680-abf2-00d0ff31f7c0
+  id: e8d91be0-513e-4fa7-a3f2-5154eed6fb95
   # title:
   # description:
   # keywords: []
@@ -13,11 +13,11 @@ project:
   authors:
   - stephen_yau
   venue:
-    title: ''
-    url: ''
-  copyright: © pfund-plot 2026. All rights reserved.
+    title: 'PFund.ai'
+    url: 'https://pfund.ai'
+  copyright: © PFund.ai 2026. All rights reserved.
   title: Blog
-  description: A library for financial data visualization, dashboard creation, and template sharing.
+  description: Financial Charts in One Line of Code
   keywords:
   - financial data
   - plotting
@@ -35,12 +35,12 @@ site:
   #   logo: site_logo.png
 # See options at: https://mystmd.org/guide/website-templates#site-options
   options:
-    analytics_google: '{{ GOOGLE_ANALYTICS_ID }}'
     favicon: ../static/favicon.ico
     logo: ../static/logo.svg
-    logo_dark: ../static/logo.svg
+    logo_dark: ../static/logo-dark.svg
     logo_text: pfund-plot
-    logo_url: ''
+    logo_url: 'https://pfund-plot.pfund.ai'
+    analytics_google: ''
   title: pfund-plot's Blog
   actions:
   - title: ⭐ Star
