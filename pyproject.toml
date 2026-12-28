@@ -1,6 +1,6 @@
 [project]
 name = "pfund-plot"
-version = "0.0.7"
+version = "0.0.8"
 description = "Meta-plotting library for financial charts"
 license = "Apache-2.0"
 authors = [

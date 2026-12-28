@@ -1,3 +1,17 @@
+## [0.0.8](https://github.com/PFund-Software-Ltd/pfund-plot/compare/v0.0.7...v0.0.8) - 2026-12-28
+
+### 🐛 Bug Fixes
+
+- *(streaming)* Start a feed shared by several plots only once
+
+### 📚 Documentation
+
+- Add concepts, backend and widgets pages, and expand the rest
+
+### 🧪 Testing
+
+- Add an import time budget test
+
 ## [0.0.7](https://github.com/PFund-Software-Ltd/pfund-plot/compare/v0.0.6...v0.0.7) - 2026-12-28
 
 ### 🐛 Bug Fixes
