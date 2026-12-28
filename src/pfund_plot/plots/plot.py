@@ -374,11 +374,21 @@ class BasePlot:
             f"y must be one of {cols} when streaming {resolution} data"
         )
 
-    def _start_streaming(self) -> None:
-        if self._stream is not None:
-            self._stream.start()
+    def _get_streams(self) -> list[MarketFeedStream]:
+        """The streams of the plot and its overlays."""
+        streams = [self._stream] if self._stream is not None else []
         for overlay in self._overlays:
-            overlay._start_streaming()
+            streams.extend(overlay._get_streams())
+        return streams
+
+    def _start_streaming(self) -> None:
+        streams = self._get_streams()
+        # NOTE: plots can share the same feed, so connect all of them before running it (once),
+        # a running feed can't be connected to
+        for stream in streams:
+            stream.connect()
+        for stream in {id(stream.feed): stream for stream in streams}.values():
+            stream.run()
 
     def _is_streaming_ready(self) -> bool:
         """Whether there is enough data to draw the plot and its overlays."""

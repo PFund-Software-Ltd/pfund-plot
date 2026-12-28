@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
+    from pfund_plot.streaming import MarketFeedStream
     from pfund_plot.typing import RawFigure
 
 from pfund_kit.style import RichColor, TextStyle, cprint
@@ -49,9 +50,12 @@ class BaseLayout(BasePlot):
     def is_streaming(self):
         return any(lazyplot.is_streaming for lazyplot in self._plots)
 
-    def _start_streaming(self) -> None:
-        for lazyplot in self._plots:
-            lazyplot._plot._start_streaming()
+    def _get_streams(self) -> list[MarketFeedStream]:
+        return [
+            stream
+            for lazyplot in self._plots
+            for stream in lazyplot._plot._get_streams()
+        ]
 
     def _is_streaming_ready(self) -> bool:
         return all(lazyplot._plot._is_streaming_ready() for lazyplot in self._plots)

@@ -92,7 +92,8 @@ class MarketFeedStream:
                     copied_feed._get_default_transformations(request)
                 )
 
-    def start(self) -> None:
+    def connect(self) -> None:
+        """Connect the plot to the feed, must be called before the feed runs."""
         from pfund_plot.utils import import_hvplot_df_module
 
         plot = self._plot
@@ -108,8 +109,10 @@ class MarketFeedStream:
         for dataflow in self.feed.dataflows:
             dataflow.add_user_transformations([self._on_message])
 
+    def run(self) -> None:
+        """Run the feed in the background, call it once per feed, since plots can share the same one."""
         if not self.feed.is_running():
-            if not plot.is_in_notebook_mode():
+            if not self._plot.is_in_notebook_mode():
                 self.thread = Thread(target=self.feed.run, daemon=True)
                 self.thread.start()
             else:
