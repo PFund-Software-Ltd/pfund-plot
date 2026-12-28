@@ -37,10 +37,9 @@ def plot(
         allow_resize=control["allow_resize"],
     )
 
-    grid_specs = [plot._grid_spec for plot in plots]
-    if all(grid_spec is not None for grid_spec in grid_specs):
-        for plot, grid_spec in zip(plots, grid_specs, strict=True):
-            row_slice, col_slice = grid_spec
+    grid_specs = [plot._grid_spec for plot in plots if plot._grid_spec is not None]
+    if len(grid_specs) == len(plots):
+        for plot, (row_slice, col_slice) in zip(plots, grid_specs, strict=True):
             gstack[row_slice, col_slice] = plot.component
     else:
         num_plots = len(plots)

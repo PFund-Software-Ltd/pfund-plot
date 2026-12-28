@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from panel.io.callbacks import PeriodicCallback
     from panel.io.server import Server
     from panel.io.threads import StoppableThread
+    from panel.viewable import Viewable
 
     from pfund_plot.enums import NotebookType
     from pfund_plot.typing import Component, RenderedResult
@@ -73,7 +75,8 @@ class BaseRenderer(ABC):
             raise ValueError("Server is already running")
         self.set_port_in_use(port)
         self._server = pn.serve(  # pyright: ignore[reportUnknownMemberType]
-            renderable,  # pyright: ignore[reportArgumentType]
+            # only marimo's notebooks use a non-Panel component, and it's never served
+            cast("Viewable | Callable[[], Viewable]", renderable),
             show=show,
             threaded=threaded,
             port=port,

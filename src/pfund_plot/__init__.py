@@ -5,8 +5,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pfund_plot.plots.altair import (
         Altair as altair,
-    )
-    from pfund_plot.plots.altair import (
         Altair as vega,
     )
     from pfund_plot.plots.area import (
@@ -20,17 +18,11 @@ if TYPE_CHECKING:
     )
     from pfund_plot.plots.candlestick import (
         Candlestick as candlestick,
-    )
-    from pfund_plot.plots.candlestick import (
         Candlestick as kline,
-    )
-    from pfund_plot.plots.candlestick import (
         Candlestick as ohlc,
     )
     from pfund_plot.plots.holoviews import (
         Holoviews as holoviews,
-    )
-    from pfund_plot.plots.holoviews import (
         Holoviews as hv,
     )
     from pfund_plot.plots.label import (
@@ -47,8 +39,6 @@ if TYPE_CHECKING:
     )
     from pfund_plot.plots.matplotlib import (
         Matplotlib as matplotlib,
-    )
-    from pfund_plot.plots.matplotlib import (
         Matplotlib as mpl,
     )
     from pfund_plot.plots.panel import (

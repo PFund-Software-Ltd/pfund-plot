@@ -8,8 +8,7 @@ if TYPE_CHECKING:
 
     from pfund_plot.typing import Component
 
-from multiprocessing import Event as create_event
-from multiprocessing import Process
+from multiprocessing import Event as create_event, Process
 from multiprocessing.synchronize import Event
 from threading import Thread
 

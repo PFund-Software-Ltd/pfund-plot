@@ -184,4 +184,6 @@ def convert_to_lazy_plot(
     except ImportError:
         pass
 
-    return obj
+    raise TypeError(
+        f"Unsupported object: {type(obj)!r}. Expected a plot, a figure or a Panel component."
+    )

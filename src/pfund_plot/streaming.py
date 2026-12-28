@@ -1,9 +1,10 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportPrivateUsage=false
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, TypeIs, cast
 
 if TYPE_CHECKING:
+    from pfeed.base.feed import BaseFeed
     from pfeed.market.feed import MarketFeed
     from pfeed.market.requests import MarketFeedStreamRequest
     from pfund_blocks.datas.bar_data import Bar
@@ -22,7 +23,7 @@ import narwhals as nw
 from pfund_kit.style import RichColor, TextStyle, cprint
 
 
-def is_feed(data: Any) -> bool:
+def is_feed(data: object) -> TypeIs[BaseFeed]:
     """Whether the data is a pfeed's feed object."""
     try:
         from pfeed.base.feed import BaseFeed
@@ -143,11 +144,13 @@ class MarketFeedStream:
         from pfund_blocks.datas.bar_data import Bar
 
         # NOTE: a message can hold several data points, or None if there is nothing new, e.g. after resampling
+        control = self._plot._control
+        assert control is not None, "control is not set"
         for data_point in msg["data"] or []:
             # for bar data, skip incremental updates unless incremental_update is enabled
             if (
                 isinstance(data_point, Bar)
-                and not self._plot._control["incremental_update"]
+                and not control["incremental_update"]
                 and not data_point.is_closed
             ):
                 continue
@@ -161,6 +164,7 @@ class MarketFeedStream:
     def _update_df(self, msg_key: MessageKey, data_point: Bar | Tick) -> None:
         df = self._append_row(msg_key, data_point)
         # if exceeds max_data, truncate the dataframe
+        assert self._plot._control is not None, "control is not set"
         max_data = self._plot._control["max_data"]
         if max_data and df.shape[0] > max_data:
             df = df.tail(max_data)

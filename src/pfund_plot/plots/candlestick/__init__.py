@@ -8,6 +8,7 @@ if TYPE_CHECKING:
 
     from pfund_plot.widgets.base import BaseStreamingWidget, BaseWidget
 
+from pfund_plot.canvas import SvelteCanvas
 from pfund_plot.enums import PlottingBackend
 from pfund_plot.plots.plot import BasePlot
 from pfund_plot.widgets.datetime_widget import DatetimeRangeWidget
@@ -62,6 +63,7 @@ class Candlestick(BasePlot):
                     "total_height is not supported in the marimo + svelte combo and will be ignored.",
                     style=TextStyle.BOLD + RichColor.YELLOW,
                 )
+            assert isinstance(self._canvas, SvelteCanvas), "canvas is not svelte's"
             self._component = mo.vstack([self._canvas.anywidget])
         else:
             super()._create_component()

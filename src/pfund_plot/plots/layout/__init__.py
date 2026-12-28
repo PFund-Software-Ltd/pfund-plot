@@ -38,11 +38,11 @@ class Layout(BaseLayout):
 
     def _validate_grid_specs(self):
         # Check grid_spec consistency: either all plots have it or none do
-        grid_specs = [plot._grid_spec for plot in self._plots]
-        has_grid_spec = [grid_spec is not None for grid_spec in grid_specs]
-        all_has_grid_spec = all(has_grid_spec)
-        if any(has_grid_spec):
-            if not all_has_grid_spec:
+        grid_specs = [
+            plot._grid_spec for plot in self._plots if plot._grid_spec is not None
+        ]
+        if grid_specs:
+            if len(grid_specs) != len(self._plots):
                 raise ValueError("All plots must have grid_spec defined if any do.")
             else:
                 # REVIEW: somehow when column index exceeds 12, GridStack doesn't work, columns must be within 0-12

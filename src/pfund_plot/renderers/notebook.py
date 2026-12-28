@@ -52,6 +52,7 @@ class NotebookRenderer(BaseRenderer):
         if not use_iframe:
             self.run_periodic_callbacks()
             if self._notebook_type == NotebookType.marimo:
+                assert mo is not None, "marimo is not installed"
                 return mo.as_html(component)
             else:
                 return component

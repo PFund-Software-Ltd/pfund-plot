@@ -1,10 +1,12 @@
 # pyright: reportAttributeAccessIssue=false, reportOptionalMemberAccess=false, reportConstantRedefinition=false, reportUnusedParameter=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportUnknownArgumentType=false
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
-from typing import TYPE_CHECKING, Any, ClassVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, TypeIs, cast
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
+
+    from holoviews.core import Dimensioned
     from narwhals.typing import IntoFrame
     from panel.pane import Pane
     from pfeed.market.feed import MarketFeed
@@ -54,10 +56,11 @@ class BasePlot:
     style: ClassVar[Any | None] = None
     # Wrapper class like CandlestickControl, used to access the control() function based on backend
     control: ClassVar[Any | None] = None
-    _style: ClassVar[Style | None] = None  # actual style dictionary
-    _control: ClassVar[Control | None] = None  # actual control dictionary
-    _backend: ClassVar[PlottingBackend | None] = None
-    _mode: ClassVar[DisplayMode | None] = None
+    # NOTE: not ClassVar, these are the class-level settings that every instance starts from and then overrides
+    _style: Style | None = None  # actual style dictionary
+    _control: Control | None = None  # actual control dictionary
+    _backend: PlottingBackend | None = None
+    _mode: DisplayMode | None = None
 
     def __new__(cls, *args: Any, **kwargs: Any) -> LazyPlot:
         from pfund_plot.plots.lazy import LazyPlot
@@ -133,6 +136,7 @@ class BasePlot:
 
         # check if data is a dataframe or a feed
         self._df: nw.DataFrame[Any] | None = None
+        native_df: IntoFrame | None = None
         self._stream: MarketFeedStream | None = None
         if is_feed(data):
             assert self.SUPPORT_STREAMING, (
@@ -141,13 +145,13 @@ class BasePlot:
             self._stream = MarketFeedStream(self, cast("MarketFeed", data))
         elif data is not None:
             import_hvplot_df_module(match_df_with_data_tool(data))
-            self._df = data
+            native_df = data
         self.name: str = name or self._class_name
         self._toolbox = Toolbox(self, reactive_params, callback)
         self._x: str | None = x
         self._y: str | list[str] | None = y
-        if self._df is not None:
-            self._df = self._standardize_df(self._df)
+        if native_df is not None:
+            self._df = self._standardize_df(native_df)
             self._x = self._derive_x_col(self._df, self._x)
         self._plot_kwargs: dict[str, Any] = plot_kwargs or {}
         self._pane_kwargs: dict[str, Any] = {}
@@ -164,24 +168,27 @@ class BasePlot:
 
         cls = self.__class__
         if cls._backend is None:
-            cls.set_backend(cls.SUPPORTED_BACKENDS[0])
+            cls.set_backend(cls.get_supported_backends()[0])
         if cls._mode is None:
             cls.set_mode(
                 DisplayMode.notebook if self._notebook_type else DisplayMode.browser
             )
 
+        assert cls._backend is not None, "class-level backend is not set"
+        assert cls._mode is not None, "class-level mode is not set"
+
         # Initialize instance variables
-        self._backend: PlottingBackend | None = None
-        self._canvas: BaseCanvas | None = None
-        self._mode: DisplayMode | None = None
-        self._renderer: BaseRenderer | None = None
-        self._style: Style | None = None
-        self._control: Control | None = None
+        self._backend = None
+        self._mode = None
+        self._style = None
+        self._control = None
+        self._canvas: BaseCanvas  # set in _set_backend()
+        self._renderer: BaseRenderer  # set in _set_mode()
         self._set_backend(cls._backend)
         self._set_mode(cls._mode)
 
     @staticmethod
-    def _is_hvplot(plot: Plot) -> bool:
+    def _is_hvplot(plot: object) -> TypeIs[Dimensioned]:
         from holoviews.core import Dimensioned
 
         return isinstance(plot, Dimensioned)
@@ -193,27 +200,29 @@ class BasePlot:
     def _standardize_df(self, df: IntoFrame) -> nw.DataFrame[Any]:
         import datetime
 
-        df = nw.from_native(df)
-        if isinstance(df, nw.LazyFrame):
-            df = df.collect()
+        nw_df = nw.from_native(df)
+        if isinstance(nw_df, nw.LazyFrame):
+            nw_df = nw_df.collect()
 
         if self.REQUIRED_COLS:
-            missing_cols = [col for col in self.REQUIRED_COLS if col not in df.columns]
+            missing_cols = [
+                col for col in self.REQUIRED_COLS if col not in nw_df.columns
+            ]
             if missing_cols:
                 raise ValueError(f"Missing required columns: {missing_cols}")
 
         # find a date-like column (case-insensitive) and ensure it's a proper datetime type
-        col_lookup = {col.lower(): col for col in df.columns}
+        col_lookup = {col.lower(): col for col in nw_df.columns}
         date_col: str | None = None
         for alias in ("date", "datetime", "timestamp"):
             if alias in col_lookup:
                 date_col = col_lookup[alias]
                 break
-        if date_col is not None and df.shape[0] > 0:
-            date_value = df.select(date_col).row(0)[0]
+        if date_col is not None and nw_df.shape[0] > 0:
+            date_value = nw_df.select(date_col).row(0)[0]
             if not isinstance(date_value, datetime.datetime):
                 try:
-                    df = df.with_columns(
+                    nw_df = nw_df.with_columns(
                         nw.col(date_col).str.to_datetime(format=None),
                     )
                 except Exception as err:
@@ -221,14 +230,14 @@ class BasePlot:
                         f"Column '{date_col}' cannot be converted to datetime (got {type(date_value).__name__})"
                     ) from err
             # normalize to naive UTC — Panel/Bokeh widgets don't handle tz-aware datetimes consistently
-            date_dtype = df.collect_schema()[date_col]
+            date_dtype = nw_df.collect_schema()[date_col]
             if hasattr(date_dtype, "time_zone") and date_dtype.time_zone is not None:
-                df = df.with_columns(
+                nw_df = nw_df.with_columns(
                     nw.col(date_col)
                     .dt.convert_time_zone("UTC")
                     .dt.replace_time_zone(None)
                 )
-        return df
+        return nw_df
 
     def _add_overlay(self, overlay: BasePlot):
         self._overlays.append(overlay)
@@ -324,7 +333,7 @@ class BasePlot:
             self._create_component()
             for overlay in self._overlays:
                 overlay._parent_plot = self
-            self._component = self._toolbox.attach(self._component)
+            self._component = self._toolbox.attach(cast("Component", self._component))
             # svelte without widgets in marimo is a mo.vstack, the chart draws its own background
             if isinstance(self._component, Viewable):
                 self._component.styles = {
@@ -342,6 +351,7 @@ class BasePlot:
             periodic_callback: The periodic callback to add.
                 it is created by `panel.state.add_periodic_callback`.
         """
+        assert self._control is not None, "control is not set"
         periodic_callback = pn.state.add_periodic_callback(
             callback,
             period=self._control["update_interval"],  # in ms
@@ -393,7 +403,7 @@ class BasePlot:
 
     def _render(self) -> RenderedResult:
         self._create()
-        return self._renderer.render(self._component)
+        return self._renderer.render(cast("Component", self._component))
 
     def _render_sync(self) -> RenderedResult:
         if self.is_streaming():
@@ -410,16 +420,17 @@ class BasePlot:
         return self._render()
 
     @classmethod
-    def set_style(cls, style: dict | None = None):
+    def set_style(cls, style: Style | None = None):
         """Set the class-level style, new plots start from it."""
         if cls._backend is None:
             cls.set_backend(cls.get_supported_backends()[0])
+        assert cls._backend is not None, "class-level backend is not set"
         cls._style = cls._create_style(style, cls._backend, cls.style)
 
     @staticmethod
     def _create_style(
-        style: dict | None, backend: PlottingBackend, style_wrapper
-    ) -> dict:
+        style: Style | None, backend: PlottingBackend, style_wrapper
+    ) -> Style | None:
         if style_wrapper is None:
             return None
 
@@ -446,6 +457,7 @@ class BasePlot:
                 style = cls._style
         elif self._style is not None:
             style = {**self._style, **style}
+        assert self._backend is not None, "backend is not set"
         self._style = self._create_style(style, self._backend, self.style)
 
     @classmethod
@@ -453,6 +465,7 @@ class BasePlot:
         """Set the class-level control, new plots start from it."""
         if cls._backend is None:
             cls.set_backend(cls.get_supported_backends()[0])
+        assert cls._backend is not None, "class-level backend is not set"
         cls._control = cls._create_control(control, cls._backend, cls.control)
 
     @staticmethod
@@ -485,12 +498,14 @@ class BasePlot:
                 control = cls._control
         elif self._control is not None:
             control = {**self._control, **control}
+        assert self._backend is not None, "backend is not set"
         self._control = self._create_control(control, self._backend, self.control)
 
     @classmethod
     def set_backend(cls, backend: PlottingBackend | str):
-        assert backend in cls.SUPPORTED_BACKENDS, (
-            f"Backend {backend} is not in supported backends: {cls.SUPPORTED_BACKENDS}"
+        supported_backends = cls.get_supported_backends()
+        assert backend in supported_backends, (
+            f"Backend {backend} is not in supported backends: {supported_backends}"
         )
         original_backend = cls._backend
         cls._backend = PlottingBackend[backend.lower()]
@@ -503,8 +518,9 @@ class BasePlot:
 
     def _set_backend(self, backend: PlottingBackend | str):
         """Set the instance-level backend for the plot."""
-        assert backend in self.SUPPORTED_BACKENDS, (
-            f"Backend {backend} is not in supported backends: {self.SUPPORTED_BACKENDS}"
+        supported_backends = self.get_supported_backends()
+        assert backend in supported_backends, (
+            f"Backend {backend} is not in supported backends: {supported_backends}"
         )
         original_backend = self._backend
         self._backend = PlottingBackend[backend.lower()]
@@ -538,9 +554,11 @@ class BasePlot:
     ) -> None:
         for WidgetClass in WidgetClasses:
             if WidgetClass in cls._ChosenWidgetClasses:
-                cls._ChosenWidgetClasses.remove(WidgetClass)
+                cls._ChosenWidgetClasses.remove(cast("type[BaseWidget]", WidgetClass))
             if WidgetClass in cls._ChosenStreamingWidgetClasses:
-                cls._ChosenStreamingWidgetClasses.remove(WidgetClass)
+                cls._ChosenStreamingWidgetClasses.remove(
+                    cast("type[BaseStreamingWidget]", WidgetClass)
+                )
 
     def _set_renderer(self):
         if self._mode == DisplayMode.notebook:
@@ -557,7 +575,7 @@ class BasePlot:
             self._renderer = DesktopRenderer()
 
     @property
-    def _plot_func(self) -> Callable[[nw.DataFrame[Any], Style, Control], Plot]:
+    def _plot_func(self) -> Callable[..., Any]:
         """Runs the plot function for the current backend."""
         module_path = f"pfund_plot.plots.{self._class_name}.{self._backend}"
         module = importlib.import_module(module_path)
@@ -590,7 +608,7 @@ class BasePlot:
     def _build_plot(self, df: nw.DataFrame[Any] | None = None) -> Plot:
         """Returns a plot object for the given data, composing overlays and opts if any."""
         df = df if df is not None else self._df
-        result = self._plot_func(
+        result: Any = self._plot_func(
             df=df,
             x=self._x,
             y=self._y,
@@ -648,7 +666,7 @@ class BasePlot:
             self._update_df(df)
             # NOTE: the overlay has no rendered pane — it's composited inside the parent's chart.
             # Redrawing the parent will call _build_plot → overlay._build_plot() with the updated overlay._df.
-            self._parent_plot._canvas.redraw()
+            cast("BasePlot", self._parent_plot)._canvas.redraw()
             return
         if self._pane is None:
             self._create_pane()

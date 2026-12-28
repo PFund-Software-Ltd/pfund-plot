@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     import narwhals as nw
+    from bokeh.core.enums import TooltipFieldFormatterType
     from bokeh.models import CustomJSHover, HoverTool
 
 DatetimePrecision = Literal["d", "s", "ms"]
@@ -44,7 +45,9 @@ def create_hover_col_format(
     df: nw.DataFrame[Any],
     col: str,
     datetime_precision: DatetimePrecision = "s",
-) -> tuple[tuple[str, str], tuple[str, str | CustomJSHover] | None]:
+) -> tuple[
+    tuple[str, str], tuple[str, TooltipFieldFormatterType | CustomJSHover] | None
+]:
     """Create the tooltip and formatter for a single column based on its dtype.
 
     Returns:
@@ -72,7 +75,7 @@ def _bundle_hover_config(
     x_col: str | None,
     y_cols: list[str],
     datetime_precision: DatetimePrecision = "s",
-) -> tuple[list[tuple[str, str]], dict[str, str | CustomJSHover]]:
+) -> tuple[list[tuple[str, str]], dict[str, TooltipFieldFormatterType | CustomJSHover]]:
     """Build a single tooltip that bundles x + all y_cols together.
 
     Only works when a single renderer's ColumnDataSource contains all the columns
@@ -81,7 +84,7 @@ def _bundle_hover_config(
     to build per-column tooltips instead.
     """
     tooltips: list[tuple[str, str]] = []
-    formatters: dict[str, str | CustomJSHover] = {}
+    formatters: dict[str, TooltipFieldFormatterType | CustomJSHover] = {}
     cols = ([x_col] if x_col is not None else []) + y_cols
     for col in cols:
         tooltip, formatter_entry = create_hover_col_format(df, col, datetime_precision)

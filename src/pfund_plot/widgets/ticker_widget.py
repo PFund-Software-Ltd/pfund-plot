@@ -2,10 +2,11 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from pfund_plot.typing import MessageKey, StreamingDfs
 
 import panel as pn
@@ -25,7 +26,7 @@ class TickerSelectWidget(BaseStreamingWidget):
     def __init__(
         self,
         streaming_dfs: StreamingDfs,
-        active_key: MessageKey,
+        active_key: MessageKey | None,
         update_callback: Callable[[MessageKey], None],
     ):
         super().__init__(streaming_dfs, active_key, update_callback)

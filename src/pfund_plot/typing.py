@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, TypeAlias
+from typing import TYPE_CHECKING, Any, Protocol
 
 # NOTE: these are kept under TYPE_CHECKING because the backend libs (plotly, altair,
 # matplotlib, marimo, ...) are OPTIONAL dependencies. Importing them at runtime would
@@ -27,8 +27,13 @@ if TYPE_CHECKING:
     Component = Panel | Widget | MarimoHtml
     RenderedResult = Component | StoppableThread
 
-    Style: TypeAlias = dict[str, Any]
-    Control: TypeAlias = dict[str, Any]
+    class SvelteWidget(Protocol):
+        """The anywidget of a svelte chart, it must be able to show new data."""
 
-    MessageKey: TypeAlias = tuple[ProductName, ResolutionRepr]
-    StreamingDfs: TypeAlias = dict[MessageKey, nw.DataFrame[Any]]
+        def update_data(self, df: nw.DataFrame[Any]) -> None: ...
+
+    type Style = dict[str, Any]
+    type Control = dict[str, Any]
+
+    type MessageKey = tuple[ProductName, ResolutionRepr]
+    type StreamingDfs = dict[MessageKey, nw.DataFrame[Any]]

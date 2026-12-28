@@ -1,16 +1,15 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportPrivateUsage=false
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
 
 if TYPE_CHECKING:
     import narwhals as nw
-    from anywidget import AnyWidget
     from holoviews.streams import Pipe
     from panel.pane import Pane
 
     from pfund_plot.plots.plot import BasePlot
-    from pfund_plot.typing import Figure
+    from pfund_plot.typing import Figure, SvelteWidget
 
 import panel as pn
 
@@ -79,7 +78,10 @@ class FigureCanvas(BaseCanvas):
             import hvplot
 
             # convert holoviews Overlay to the underlying plotting library's figure
-            return hvplot.render(chart, backend=self._plot._backend)
+            backend = cast(
+                'Literal["bokeh", "matplotlib", "plotly"]', self._plot._backend
+            )
+            return hvplot.render(chart, backend=backend)
         return cast("Figure", chart)
 
     def create_pane(self, df: nw.DataFrame[Any] | None) -> Pane:
@@ -90,6 +92,7 @@ class FigureCanvas(BaseCanvas):
         from holoviews import DynamicMap
         from holoviews.streams import Pipe
 
+        assert plot._control is not None, "control is not set"
         self._pipe = Pipe(data=df)
         dmap = DynamicMap(
             lambda data: plot._build_plot(df=data),
@@ -148,14 +151,12 @@ class SvelteCanvas(BaseCanvas):
 
     def __init__(self, plot: BasePlot):
         super().__init__(plot)
-        self.anywidget: AnyWidget | None = None
+        self.anywidget: SvelteWidget | None = None
 
     def create_pane(self, df: nw.DataFrame[Any] | None) -> Pane:
         plot = self._plot
-        self.anywidget = widget = cast(
-            "AnyWidget", plot._plot_func(df, plot._style, plot._control)
-        )
-        return pn.pane.IPyWidget(widget)
+        self.anywidget = plot._plot_func(df, plot._style, plot._control)
+        return pn.pane.IPyWidget(self.anywidget)
 
     def update(self, df: nw.DataFrame[Any]) -> None:
         assert self.anywidget is not None, "anywidget is not set"

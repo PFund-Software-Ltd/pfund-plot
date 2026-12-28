@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
     from panel.viewable import Viewable
@@ -19,9 +19,7 @@ class Panel(BasePlot):
     component be dropped into ``plt.tabs`` / ``plt.layout`` like any other plot.
     """
 
-    SUPPORTED_BACKENDS: ClassVar[list[Literal[PlottingBackend.panel]]] = [
-        PlottingBackend.panel
-    ]
+    SUPPORTED_BACKENDS: ClassVar[list[PlottingBackend]] = [PlottingBackend.panel]
     REQUIRED_DATA: ClassVar[bool] = False
 
     def __init__(self, viewable: Viewable, name: str | None = None):

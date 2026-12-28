@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from abc import ABC, abstractmethod
+
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import narwhals as nw
     import panel as pn
 
@@ -61,7 +63,7 @@ class BaseStreamingWidget(ABC):
     def __init__(
         self,
         streaming_dfs: StreamingDfs,
-        active_key: MessageKey,
+        active_key: MessageKey | None,  # None if no data has been received yet
         update_callback: Callable[[MessageKey], None],
     ):
         self._streaming_dfs = streaming_dfs

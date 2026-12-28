@@ -3,9 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
-    from panel.io.threads import StoppableThread
-
     from collections.abc import Callable
+
+    from panel.io.threads import StoppableThread
 
     from pfund_plot.typing import Component
 

@@ -1,8 +1,9 @@
 # pyright: reportUnusedParameter=false
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any, Literal
+
+from pathlib import Path
 
 import narwhals as nw
 import panel as pn

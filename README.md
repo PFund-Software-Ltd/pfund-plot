@@ -53,7 +53,7 @@ import pfeed as pe
 import pfund_plot as plt
 
 feed = pe.Bybit().market_feed
-result = feed.download(product='BTC_USDT_PERP', resolution='1h', rollback_period='1d')
+result = feed.download(product="BTC_USDT_PERP", resolution="1h", rollback_period="1d")
 df = result.data.collect()
 
 # Notebook mode:
@@ -63,21 +63,22 @@ plt.ohlc(df)
 ### 2. Plotting in a Python Script
 ```python
 # Browser mode:
-plt.ohlc(df).mode('browser').show()
+plt.ohlc(df).mode("browser").show()
 
 # Desktop mode:
 if __name__ == "__main__":  # Required because desktop mode uses multiprocessing.
-    plt.ohlc(df).mode('desktop').show()
+    plt.ohlc(df).mode("desktop").show()
 ```
 
 ### 3. Streaming a Plot
 ```python
 # Streaming requires pipeline_mode=True.
 feed = pe.Bybit(pipeline_mode=True).market_feed
-feed.stream(product='BTC_USDT_PERP', resolution='1s')
+feed.stream(product="BTC_USDT_PERP", resolution="1s")
 
 # In a Python script:
-plt.ohlc(feed).control(update_interval=1000).mode('browser')  # or mode('desktop') under if __name__ == "__main__"
+# (or mode("desktop") under if __name__ == "__main__")
+plt.ohlc(feed).control(update_interval=1000).mode("browser").show()
 
 # In a notebook environment (not recommended to start streaming in a notebook unless you know what you're doing):
 # await plt.ohlc(feed).control(update_interval=1000).show_async()
@@ -88,7 +89,7 @@ plt.ohlc(feed).control(update_interval=1000).mode('browser')  # or mode('desktop
 ## Tapping into the JavaScript World
 Python developers sometimes envy the JavaScript visualization ecosystem for its rich set of interactive charts and dashboards. With `pfund-plot`, they can still enjoy the benefits of the JavaScript world while keeping the same Python-first API. For example:
 ```python
-plt.ohlc(df).backend('svelte')
+plt.ohlc(df).backend("svelte")
 ```
 This renders the following chart using TradingView's [Lightweight Charts](https://github.com/tradingview/lightweight-charts):
 

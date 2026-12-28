@@ -1,26 +1,29 @@
 # pyright: reportUnknownMemberType=false, reportAttributeAccessIssue=false
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 if TYPE_CHECKING:
     from narwhals.typing import IntoFrame
     from panel.io.server import Server
+    from panel.io.threads import StoppableThread
     from panel.pane import Pane
-    from panel.viewable import Viewable
     from pfeed.market.feed import MarketFeed
 
     from pfund_plot.enums import DisplayMode, PlottingBackend
     from pfund_plot.plots.plot import BasePlot
     from pfund_plot.typing import (
         Component,
+        Control,
         Figure,
         Plot,
         RenderedResult,
+        Style,
     )
     from pfund_plot.widgets.base import BaseWidget
 
 import panel as pn
+from panel.viewable import Viewable
 
 # Panel components are transparent but their text color assumes the background of Panel's theme,
 # e.g. tab names and widget labels are dark text on a dark page in marimo's dark mode.
@@ -52,7 +55,8 @@ class LazyRow(pn.Row):
         params.setdefault("stylesheets", [FIT_CONTENT_STYLESHEET])
         super().__init__(*objects, **params)
 
-    def __add__(self, other: LazyPlot | Viewable) -> LazyRow:
+    # NOTE: Panel's __add__ joins the objects of two layouts, but here "+" places other beside this row
+    def __add__(self, other: Any) -> Any:
         right = other.component if isinstance(other, LazyPlot) else other
         return LazyRow(*self.objects, right)
 
@@ -69,7 +73,8 @@ class LazyColumn(pn.Column):
         params.setdefault("stylesheets", [FIT_CONTENT_STYLESHEET])
         super().__init__(*objects, **params)
 
-    def __add__(self, other: LazyPlot | Viewable) -> LazyRow:
+    # NOTE: Panel's __add__ joins the objects of two layouts, but here "+" places other beside this column
+    def __add__(self, other: Any) -> Any:
         right = other.component if isinstance(other, LazyPlot) else other
         return LazyRow(self, right)
 
@@ -140,7 +145,8 @@ class LazyPlot:
         return self._plot.figure
 
     @property
-    def plot(self) -> Plot:
+    def plot(self) -> Plot | None:
+        # None if there is no plot, e.g. plt.tabs() and plt.layout()
         if self._plot._plot is None:
             self._plot._create_plot()
         return self._plot._plot
@@ -180,15 +186,16 @@ class LazyPlot:
         return self
 
     @property
-    def pane(self) -> Pane:
+    def pane(self) -> Pane | None:
+        # None if there is no pane, e.g. plt.tabs() and plt.layout()
         if self._plot._pane is None:
             self._plot._create_pane()
         return self._plot._pane
 
     @property
-    def component(self) -> Component | None:
+    def component(self) -> Component:
         self._plot._create()  # create pane+widgets+component
-        return self._plot._component
+        return cast("Component", self._plot._component)
 
     @property
     def df(self) -> IntoFrame | None:
@@ -216,7 +223,7 @@ class LazyPlot:
         self._plot._set_style(kwargs)
         return self
 
-    def get_style(self) -> dict:
+    def get_style(self) -> Style | None:
         return self._plot._style
 
     def control(self, **kwargs) -> LazyPlot:
@@ -234,7 +241,7 @@ class LazyPlot:
         self._plot._set_control(kwargs)
         return self
 
-    def get_control(self) -> dict:
+    def get_control(self) -> Control | None:
         return self._plot._control
 
     def backend(self, backend: PlottingBackend | str) -> LazyPlot:
@@ -253,6 +260,7 @@ class LazyPlot:
         return self
 
     def get_backend(self) -> PlottingBackend:
+        assert self._plot._backend is not None, "backend is not set"
         return self._plot._backend
 
     def mode(
@@ -273,6 +281,7 @@ class LazyPlot:
         return self
 
     def get_mode(self) -> DisplayMode:
+        assert self._plot._mode is not None, "mode is not set"
         return self._plot._mode
 
     def remove_widgets(self, *WidgetClasses: type[BaseWidget]) -> LazyPlot:
@@ -287,7 +296,7 @@ class LazyPlot:
         self._plot._toolbox.remove(*WidgetClasses)
         return self
 
-    def _get_existing_server(self) -> Server | None:
+    def _get_existing_server(self) -> StoppableThread | Server | None:
         renderer = self._plot._renderer
         server = renderer.server
         # server is already running, return it
@@ -331,7 +340,12 @@ class LazyPlot:
             fig = plt.ohlc(df).backend('bokeh')
             fig.servable()
         """
-        return self.component.servable(title=title)
+        component = self.component
+        if not isinstance(component, Viewable):
+            raise TypeError(
+                f"{type(component).__name__} can't be served by Panel, only Panel components can"
+            )
+        return component.servable(title=title)
 
     def _repr_mimebundle_(self, include=None, exclude=None) -> dict[str, Any]:
         """Auto-render in Jupyter/IPython notebooks.
@@ -340,15 +354,17 @@ class LazyPlot:
         in a notebook cell, enabling auto-display without explicit render().
         """
         result = self.show()
-        if hasattr(result, "_repr_mimebundle_"):
-            return result._repr_mimebundle_(include, exclude)
+        repr_mimebundle = getattr(result, "_repr_mimebundle_", None)
+        if repr_mimebundle is not None:
+            return repr_mimebundle(include, exclude)
         return {}
 
     def _repr_html_(self) -> str | None:
         """Fallback HTML representation for notebooks."""
         result = self.show()
-        if hasattr(result, "_repr_html_"):
-            return result._repr_html_()
+        repr_html = getattr(result, "_repr_html_", None)
+        if repr_html is not None:
+            return repr_html()
         return None
 
     def __add__(self, other: LazyPlot | Viewable) -> LazyRow:

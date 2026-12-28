@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     from pfund_plot.plots.lazy import LazyPlot
-    from pfund_plot.typing import RawFigure
 
 from panel import Tabs
 
@@ -49,7 +48,7 @@ def control(
 
 
 def plot(
-    *plots: LazyPlot | RawFigure,
+    *plots: LazyPlot,
     style: dict[str, Any],
     control: dict[str, Any],
     **kwargs: Any,

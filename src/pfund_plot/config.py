@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any, ClassVar
+
+from pathlib import Path
 
 import panel as pn
 from pfund_kit.config import Configuration

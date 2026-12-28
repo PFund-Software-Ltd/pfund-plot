@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
     from pfund_plot.typing import RawFigure
@@ -13,13 +13,11 @@ from pfund_plot.plots.plot import BasePlot
 
 
 class BaseLayout(BasePlot):
-    SUPPORTED_BACKENDS: ClassVar[list[Literal[PlottingBackend.panel]]] = [
-        PlottingBackend.panel
-    ]
+    SUPPORTED_BACKENDS: ClassVar[list[PlottingBackend]] = [PlottingBackend.panel]
     SUPPORT_STREAMING: ClassVar[bool] = True
     REQUIRED_DATA: ClassVar[bool] = False
 
-    def __new__(cls, *plots: LazyPlot | RawFigure):
+    def __new__(cls, *plots: LazyPlot | RawFigure) -> LazyPlot:
         from pfund_plot.utils import convert_to_lazy_plot
 
         # Convert any plotting library figures to LazyPlot instances

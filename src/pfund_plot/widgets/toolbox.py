@@ -1,7 +1,7 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportPrivateUsage=false
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -131,9 +131,11 @@ class Toolbox:
     def remove(self, *WidgetClasses: type[BaseWidget | BaseStreamingWidget]) -> None:
         for WidgetClass in WidgetClasses:
             if WidgetClass in self._widget_classes:
-                self._widget_classes.remove(WidgetClass)
+                self._widget_classes.remove(cast("type[BaseWidget]", WidgetClass))
             if WidgetClass in self._streaming_widget_classes:
-                self._streaming_widget_classes.remove(WidgetClass)
+                self._streaming_widget_classes.remove(
+                    cast("type[BaseStreamingWidget]", WidgetClass)
+                )
 
     def create_widgets(self) -> None:
         """Create the widgets and streaming widgets that don't exist yet."""
@@ -142,6 +144,8 @@ class Toolbox:
 
         plot = self._plot
         for WidgetClass in self._widget_classes:
+            assert plot._df is not None, "no data to create the widgets from"
+            assert plot._control is not None, "control is not set"
             has_required_cols = all(
                 col in plot._df.columns for col in WidgetClass.REQUIRED_COLS or []
             )
@@ -171,8 +175,9 @@ class Toolbox:
             self.create_widgets()
         for widget in self.widgets.values():
             widget.update_df(df)
-        for widget in self.streaming_widgets.values():
-            widget.update_streaming_state(self._plot._stream.dfs)
+        if self._plot._stream is not None:
+            for widget in self.streaming_widgets.values():
+                widget.update_streaming_state(self._plot._stream.dfs)
 
     def attach(self, component: Component) -> Component:
         """Place the widgets of the plot and its overlays around the component.
@@ -307,6 +312,7 @@ class Toolbox:
         Returns:
             the data to show, i.e. the new data within the period selected in the widgets.
         """
+        assert self._reactive_callback is not None, "callback is not set"
         df = self._plot._standardize_df(self._reactive_callback(**values))
         self._plot._update_df(df)
         for widget in self.widgets.values():

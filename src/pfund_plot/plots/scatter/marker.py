@@ -1,14 +1,15 @@
 # pyright: reportArgumentType=false, reportOptionalMemberAccess=false, reportOptionalSubscript=false, reportCallIssue=false, reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from narwhals.typing import IntoFrame
 
     from pfund_plot.enums import PlottingBackend
-    from pfund_plot.typing import Control, Plot, Style
+    from pfund_plot.typing import Control, Style
 
 import narwhals as nw
 
@@ -43,9 +44,9 @@ class Marker(Scatter):
     """
 
     # don't inherit the class-level settings from Scatter, e.g. plt.scatter.set_style() shouldn't affect markers
-    _style: ClassVar[Style | None] = None
-    _control: ClassVar[Control | None] = None
-    _backend: ClassVar[PlottingBackend | None] = None
+    _style: Style | None = None
+    _control: Control | None = None
+    _backend: PlottingBackend | None = None
 
     def __init__(
         self,
@@ -89,7 +90,7 @@ class Marker(Scatter):
         self._plot_kwargs.update(signal=signal, text=text)
 
     @property
-    def _plot_func(self) -> Callable[[nw.DataFrame[Any], Style, Control], Plot]:
+    def _plot_func(self) -> Callable[..., Any]:
         """Runs the plot function for the current backend."""
         import importlib
 
@@ -109,6 +110,7 @@ class Marker(Scatter):
         if self._text is not None and self._text not in df.columns:
             raise ValueError(f"text column '{self._text}' is not in the data")
         signal_col = self._signal if self._signal else self._y
+        assert signal_col is not None, "either 'signal' or 'y' must be provided"
         is_positive = nw.col(signal_col) >= 0
         df = df.with_columns(
             nw.when(is_positive)
