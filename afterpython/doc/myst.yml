@@ -16,7 +16,7 @@ project:
     title: 'PFund.ai'
     url: 'https://pfund.ai'
   copyright: © PFund.ai 2026. All rights reserved.
-  title: Doc
+  title: ''
   description: Meta-plotting library for financial charts
   keywords:
   - financial data
@@ -27,6 +27,20 @@ project:
   - graphs
   - plots
   thumbnail: ../static/thumbnail.png
+  toc:
+    - file: overview.md
+    - file: installation.md
+    - file: quickstart.md
+    - file: overlay.md
+    - file: layout.md
+    - file: display.md
+    - file: interoperability.md
+    - file: streaming.md
+    - file: gallery.md
+    - file: customization.md
+    - file: commands.md
+    - file: config.md
+    - file: CONTRIBUTING.md
 site:
   template: book-theme
   # options:
@@ -37,10 +51,18 @@ site:
     favicon: ../static/favicon.ico
     logo: ../static/logo.svg
     logo_dark: ../static/logo-dark.svg
-    logo_text: pfund-plot
+    logo_text: Democratize AI Trading
     logo_url: 'https://pfund-plot.pfund.ai'
     analytics_google: ''
-  title: pfund-plot's Doc
+    style: ../static/custom.css
+  title: pfund-plot's Documentation
+  nav:
+  - title: PFund.ai
+    url: https://pfund.ai
+  - title: pfund
+    url: https://github.com/PFund-Software-Ltd/pfund
+  - title: pfeed
+    url: https://github.com/PFund-Software-Ltd/pfeed
   actions:
   - title: ⭐ Star
     url: https://github.com/PFund-Software-Ltd/pfund-plot

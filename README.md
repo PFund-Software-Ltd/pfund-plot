@@ -32,21 +32,21 @@ We created a high-level financial visualization layer that combines the best fea
 `pfund-plot` is a financial visualization layer on top of existing plotting libraries, giving traders a simple, domain-specific interface for plotting and streaming market data.
 
 ## Core Features
-- [x] Multi-Display Mode: support displaying plots in a *Jupyter notebook*, *Marimo notebook*, *browser* and *desktop window*
+- [x] Multi-Display Mode: support displaying plots in a *marimo notebook*, *browser* and *desktop window*
 - [x] Intuitive & Chainable API: `plt.ohlc(df).style(...).control(...).mode(...).show()`
 - [x] Streaming Plots: support streaming data in real-time
 - [x] DataFrame Agnostic: support pandas, polars, and dask
 - [x] Financial Plots: plot financial data by just one function call
-- [x] Combine multiple plots into a dashboard quickly for visualization
+- [x] Combine multiple plots into a layout quickly for visualization
 
 
 ## Installation
 ```bash
-pip install pfund-plot
+pip install "pfund-plot[marimo]"
 ```
 
 ## Quickstart
-### 1. Plotting in a Jupyter or Marimo Notebook
+### 1. Plotting in Marimo Notebook
 > Each data source is an extra of [pfeed](https://github.com/PFund-Software-Ltd/pfeed), the examples below use Bybit: `pip install "pfeed[bybit]"`. For multiple data sources: `pip install "pfeed[data_source1, data_source2]"`
 ```python
 import pfeed as pe
@@ -96,3 +96,16 @@ This renders the following chart using TradingView's [Lightweight Charts](https:
 <img src="afterpython/static/tradingview.png" alt="pfund-plot TradingView Lightweight Charts example" width="450">
 
 > This is meant as a showcase rather than a core direction: `pfund-plot` remains Python-first, and JavaScript-backed charts are supported where they fit naturally. If you want to bring more useful JavaScript visualizations into `pfund-plot`, contributions are welcome.
+
+---
+
+[alphafund]: https://github.com/PFund-Software-Ltd/alphafund
+[pfund]: https://github.com/PFund-Software-Ltd/pfund
+[pfeed]: https://github.com/PFund-Software-Ltd/pfeed
+[pytrade]: https://pytrade.org
+
+## Related Projects
+- [alphafund] - AI-Powered Personal Hedge Fund. Be Your Own Fund Manager
+- [pfund] — The Algo-Trading Framework for Polars
+- [pfeed] — Data engine for algo-trading, helping traders in getting real-time and historical data, and storing them in a local data lake for quantitative research.
+- [pytrade] - An Educational Hub for Trading with Python. Where Python Trading Begins

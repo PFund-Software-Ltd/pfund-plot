@@ -49,7 +49,7 @@
 	const sizeClasses = {
 		xs: 'h-6',
 		sm: 'h-10',
-		md: 'h-14',
+		md: 'h-7',
 		lg: 'h-18',
 		xl: 'h-22'
 	};
@@ -60,7 +60,7 @@
 	const sizePx = {
 		xs: 24,
 		sm: 40,
-		md: 56,
+		md: 28,
 		lg: 72,
 		xl: 88
 	};

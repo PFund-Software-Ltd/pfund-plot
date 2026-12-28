@@ -25,6 +25,7 @@
 	type NavLink = { label: string; href: string; external?: boolean };
 	const navLinks = $derived(
 		[
+			{ label: 'PFund.ai', href: 'https://pfund.ai', external: true },
 			(devContentUrl('doc') || data.contentTypes?.doc) && {
 				label: 'Documentation',
 				href: devContentUrl('doc') || `${resolve('doc')}/`,
