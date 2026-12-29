@@ -57,7 +57,7 @@ altair = [
 
 [dependency-groups]
 dev = [
-    "afterpython[marimo]>=0.5.6",
+    "afterpython[marimo]>=0.6.0",
 ]
 
 [project.scripts]

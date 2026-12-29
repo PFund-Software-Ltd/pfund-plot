@@ -28,7 +28,7 @@ uv-build = false
 
 [[package]]
 name = "afterpython"
-version = "0.5.6"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -48,9 +48,9 @@ dependencies = [
     { name = "trogon" },
     { name = "ty" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d6/c6/0186c957782011cddceabd44580ea169e065dc259c546a4eac8a1cdfacc9/afterpython-0.5.6.tar.gz", hash = "sha256:db900eb42c85e5c2158c97a9e0168470fec37245c61880a834cd47ae6dab5c54", size = 95315, upload-time = "2026-12-12T02:20:02.926Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c0/83/59a7cf272fa223fc3ade95ae864cbcf077d2ac29ab725633fe3dd7ddeddf/afterpython-0.6.0.tar.gz", hash = "sha256:e8f2dcbbafa88d26604757de6667fa40de9abe72299cdff3ca79dcdf44750224", size = 97534, upload-time = "2026-12-29T01:22:03.44Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/16/78a3153eb54a8ace927f9d0a00a40a7b27232f81f6c13d0b9b8947680387/afterpython-0.5.6-py3-none-any.whl", hash = "sha256:8c8c3b35c71ef35d57ee62ca76c62bf68be35ecadabaf1a6ff08bcd50d776ef3", size = 122744, upload-time = "2026-12-12T02:20:01.814Z" },
+    { url = "https://files.pythonhosted.org/packages/13/d9/89d1c378569151b70b8c2ec2084cf1d751c118173b5a09797b6a40002d74/afterpython-0.6.0-py3-none-any.whl", hash = "sha256:551c5192f57d4eec54619f7dc1550349da03fdf0e4b5a8155682f4e8d98ea082", size = 126268, upload-time = "2026-12-29T01:22:02.418Z" },
 ]
 
 [package.optional-dependencies]
@@ -2254,7 +2254,7 @@ requires-dist = [
 provides-extras = ["marimo", "plotly", "matplotlib", "altair"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "afterpython", extras = ["marimo"], specifier = ">=0.5.6" }]
+dev = [{ name = "afterpython", extras = ["marimo"], specifier = ">=0.6.0" }]
 
 [[package]]
 name = "pillow"
