@@ -80,6 +80,10 @@ build-backend = "uv_build"
 exclude-newer = "0 days"
 exclude-newer-package = { uv_build = false, pfeed = false, pfund-blocks = false, pfund-kit = false }
 
+[tool.uv.audit]
+# pillow: ImageMath can crash on a crafted image, pfund-plot doesn't use it. No fixed version yet
+ignore-until-fixed = ["GHSA-rr9w-vmjp-9cg9"]
+
 [tool.uv.build-backend]
 module-name = "pfund_plot"
 module-root = "src"
