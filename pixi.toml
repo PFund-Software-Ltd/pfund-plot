@@ -59,6 +59,7 @@ anywidget = ">=0.11.0"
 ipywidgets-bokeh = ">=1.8.0"  # must be included for pn.extension('ipywidgets')
 pywebview = ">=6.2.1"
 datashader = ">=0.19.1"
+numba = ">=0.68.1"  # datashader sets no minimum version, see pyproject.toml
 
 [feature.optional.pypi-dependencies]
 marimo = { version = ">=0.26.1", extras = ["recommended", "lsp"] }

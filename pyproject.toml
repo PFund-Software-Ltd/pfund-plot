@@ -31,6 +31,8 @@ dependencies = [
     "ipywidgets-bokeh>=1.8.0 ; sys_platform != 'emscripten'",
     "pywebview>=6.2.1 ; sys_platform != 'emscripten'",
     "datashader>=0.19.1 ; sys_platform != 'emscripten'",
+    # datashader needs numba but sets no minimum: without one, uv can pair the newest numpy with a very old numba that can't be installed
+    "numba>=0.68.1 ; sys_platform != 'emscripten'",
 ]
 
 [project.optional-dependencies]
